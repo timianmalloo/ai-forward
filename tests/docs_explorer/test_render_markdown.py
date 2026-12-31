@@ -66,6 +66,23 @@ title: Hidden metadata
         self.assertTrue(target.exists())
         self.assertIn("<h1>Proposal</h1>", target.read_text(encoding="utf-8"))
 
+    def test_Cli_AuthoredHtmlAtTheOutput_IsRefusedUnlessForced(self):
+        source = self.root / "proposal.md"
+        source.write_text("# Proposal\n", encoding="utf-8")
+        output = self.root / "proposal.html"
+        output.write_text("<p>an authored mockup</p>", encoding="utf-8")
+
+        def render(*args):
+            return subprocess.run([sys.executable, str(SCRIPT), str(source), *args],
+                                  capture_output=True, text=True, encoding="utf-8", check=False)
+
+        refused = render()
+        self.assertEqual(3, refused.returncode, refused.stderr)
+        self.assertIn("RENDER-MARKDOWN.REFUSED", refused.stderr)
+        self.assertEqual("<p>an authored mockup</p>", output.read_text(encoding="utf-8"))
+        self.assertEqual(0, render("--force").returncode)
+        self.assertEqual(0, render().returncode)
+
 
 if __name__ == "__main__":
     unittest.main()
