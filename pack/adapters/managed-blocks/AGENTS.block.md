@@ -75,7 +75,7 @@ binds. This file stays under the size every host loads whole (`context-budget.js
 - **Agent coordination (Owner / Coordinator / Sub-Agent):** seats and the capability floor, the
   protocol objects (session card, delegation contract, seam request, decision request → ruling, leader
   designation, mail, board), the kick ladder, and the stages every skill cites — **CO-S0 compile
-  first, CO-S1 declare the seat, CO-S2 a stop is a message** — plus **CO-L** leadership by designation
+  first (large or multi-agent work: T2, or two or more agents), CO-S1 declare the seat, CO-S2 a stop is a message** — plus **CO-L** leadership by designation
   in a git ref. The tree comes before the first spawn (CO15).
   `.github/instructions/agent-coordination.instructions.md` (CO1–CO17, CO-S0–CO-S2, CO-L);
   `coord leader|mail|board|request`.

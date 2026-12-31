@@ -188,7 +188,21 @@ def merge_hook_ownership(current_text):
     """Refresh existing native opt-ins only; never create or enable an ownership hook."""
     config = json.loads(merge_claude_settings('{"hooks":{}}', current_text))
     _refresh_legacy_ownership(config)
+    _add_codex_identity_guard(config)
     return json.dumps(config, indent=2) + "\n"
+
+
+def _add_codex_identity_guard(config):
+    """Revision 125: a Codex hook file that already runs our lease guard gains the git-identity guard.
+
+    It goes last, so the entries the user approved keep their place and definition. Any other file is left
+    alone. Codex asks the user to approve the new entry before it runs."""
+    launcher = "git -c alias.aif-hook=!sh aif-hook docs/ai-forward-pack/hooks/run-hook.sh "
+    entries = config["hooks"].get("PreToolUse", [])
+    commands = [handler.get("command") for entry in entries for handler in entry["hooks"]]
+    guard = launcher + "dispatch.py --host codex --event PreToolUse"
+    if launcher + "--caller-cwd ../scripts/coord-core.py hook --host codex" in commands and guard not in commands:
+        entries.append({"matcher": "Bash", "hooks": [{"type": "command", "command": guard, "timeout": 10}]})
 
 
 def merge_claude_settings(source_text, current_text=None):

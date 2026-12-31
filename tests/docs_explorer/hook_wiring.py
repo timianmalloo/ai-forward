@@ -11,7 +11,8 @@ from pathlib import Path
 
 HOOKS = Path(__file__).resolve().parents[2] / "pack" / "adapters" / "hooks"
 CONFIGS = {"claude": "claude-code.settings.hooks.json", "grok": "grok.ai-forward-hooks.json",
-           "copilot": "copilot.ai-forward-hooks.json", "agy": "agy.ai-forward-hooks.json"}
+           "copilot": "copilot.ai-forward-hooks.json", "agy": "agy.ai-forward-hooks.json",
+           "codex": "codex.hooks.json"}
 _DISPATCH = re.compile(r"run-hook\.sh dispatch\.py --host (\w+) --event (\w+)$")
 
 
@@ -26,7 +27,7 @@ def commands(host, hooks_dir=HOOKS):
     """[(event, matcher or None, command)] for every handler in the host's config."""
     config = json.loads((Path(hooks_dir) / CONFIGS[host]).read_text(encoding="utf-8"))
     out = []
-    if host in ("claude", "grok"):
+    if host in ("claude", "grok", "codex"):
         for event, entries in config["hooks"].items():
             out += [(event, e.get("matcher"), h["command"]) for e in entries for h in e["hooks"]]
     elif host == "copilot":

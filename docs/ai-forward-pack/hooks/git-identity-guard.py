@@ -29,8 +29,12 @@ already relies on, `pack/adapters/hooks/README.md`):
                 {"decision":"deny","reason":...} on stdout -- observed to stop the call on
                 1.6.5, 2026-12-30 (docs/proof/harness-evals/deny-shapes-2026-12-30.md).
                 No match prints nothing, so the host's own permission mode decides.
+  Codex CLI     PreToolUse `Bash` with `command` (the payload of 0.180.0, recorded 2026-12-31):
+                exit 0 and the nested `hookSpecificOutput` deny on stdout, the reply that
+                already stops a leased write there (harness eval HE-04). `apply_patch` carries
+                a patch in `command`, which is text and never judged.
 
-Usage: git-identity-guard.py --host claude|grok|copilot|agy
+Usage: git-identity-guard.py --host claude|codex|grok|copilot|agy
 """
 import argparse
 import json
@@ -86,9 +90,11 @@ def _command_text(host, payload):
     """The command-like string from whatever shape this host's tool-call args take. Not
     filtered by tool name (that varies per host and is unverified for several of them);
     any tool call carrying one of COMMAND_KEYS is inspected."""
-    if host in ("claude", "grok"):
+    if host in ("claude", "codex", "grok"):
         event = str(payload.get("hook_event_name") or payload.get("hookEventName") or "")
         if event and event != "PreToolUse":
+            return None
+        if host == "codex" and payload.get("tool_name") == "apply_patch":
             return None
         args = payload.get("tool_input") or payload.get("toolInput") or {}
     elif host == "copilot":
@@ -234,7 +240,7 @@ def evaluate(host, payload):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", choices=["claude", "copilot", "grok", "agy"], required=True)
+    ap.add_argument("--host", choices=["claude", "codex", "copilot", "grok", "agy"], required=True)
     args = ap.parse_args(argv)
     try:
         raw = sys.stdin.read()
@@ -248,6 +254,10 @@ def main(argv=None):
         return 0
     if args.host == "agy":
         print(json.dumps({"decision": "deny", "reason": reason}))
+        return 0
+    if args.host == "codex":
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                                 "permissionDecisionReason": reason}}))
         return 0
     print(reason, file=sys.stderr)
     return 2  # claude, grok (Claude-format) and copilot all deny preToolUse on exit 2

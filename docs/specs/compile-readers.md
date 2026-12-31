@@ -69,8 +69,9 @@ The maintainer runs `session-profile.py --repo <tree> --days 2 profile`. Beside 
 - **Given** a `kind: skill` entry that carries neither `compiled` nor `compiled_from` (pre-P7) **Then** it is not in the denominator of `compiled_false_share` (it is *unrecorded*, not *not compiled*); the row reports `substantive_unrecorded` beside it.
 
 **US-2 — As the maintainer, I want SP-27 and SP-28 as findings with fixes, so that a compile gap or a bad template is a control, not a table cell.**
-- **Given** a `kind: skill` entry with `compiled: false` and `tier` not `T0` **When** `profile` runs **Then** finding `SP-27` appears with confidence `Inferred`, evidence naming the entry's shortname, fix `F-26`.
-- **Given** the only `compiled: false` entry has `tier: T0` **Then** SP-27 does not fire (a closed question needs no compile — the Inferred label's reason).
+- *(Amended 2026-12-31 by the owner, revision 125: only large or multi-agent work counts: tier T2, a fan-out cap of 2 or more, two or more agent runs, or a coordination skill; the same filter applies to US-3)*
+- **Given** a `kind: skill` entry with `compiled: false` that is large or multi-agent **When** `profile` runs **Then** finding `SP-27` appears with confidence `Inferred`, evidence naming the entry's shortname, fix `F-26`.
+- **Given** the only `compiled: false` entry is T0 or single-agent T1 **Then** SP-27 does not fire (the step is optional there).
 - **Given** a template version whose `edit_distance` median across `compiled_from` entries is `0.25` **Then** `SP-28` fires with confidence `Verified`, evidence naming the template version, the median and the sample count, fix `F-27`; **Given** the median is `0.20` **Then** it does not fire (strictly greater).
 - **Given** the existing findings SP-01…SP-26 and fixes F-01…F-25 **Then** their ids, titles and output shapes are unchanged (`tests/docs_explorer/test_session_profile*.py` stay green).
 

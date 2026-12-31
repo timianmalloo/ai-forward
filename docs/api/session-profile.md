@@ -266,6 +266,13 @@ Rule-based detectors over one profiled session. Returns finding dicts with evide
 Every rule is deterministic; the 'confidence' is Verified for measured facts and Inferred
 where a heuristic (regex over text) stands in for a field the harness does not record.
 
+### `compile_required(entry)`
+
+CO-S0: large or multi-agent work starts from a compiled prompt; other work may (owner, 2026-12-31).
+
+Tier and fan-out cap are declared in the goal state, so the answer is known before the work starts. The same
+function is in audit-log.py and dream.py (standalone scripts); test_compile_scope.py fails if they differ.
+
 ### `compile_measurements(root, days)`
 
 Per-session and per-template-version compile measurements from <root>/docs/audit/audit-log.jsonl.
@@ -273,7 +280,7 @@ Missing log, empty log or no compile-bearing entry -> source NOT_RECORDED and em
 
 ### `compile_findings(measure)`
 
-SP-27 (Inferred: a T0 closed question needs no compile, so only gaps above T0 count) and
+SP-27 (Inferred: tier and fan-out are what the turn declared; only work CO-S0 covers counts) and
 SP-28 (Verified: the template's median edit distance is a measured number).
 
 ### `render_compile_section(measure, findings=…)`
@@ -333,5 +340,5 @@ The compile section alone, from the audit log - needs no harness store, so it an
 
 ## Coverage
 
-- Public functions: **43** · documented: **22** (**51%**)
+- Public functions: **44** · documented: **23** (**52%**)
 - Undocumented (recorded, not invented): `parse_ts`, `iso`, `pct`, `est_tokens`, `model_family`, `norm_path`, `git`, `in_repo`, `copilot_home`, `copilot_settings`, `copilot_sessions`, `claude_home`, `claude_sessions`, `profile_claude`, `render_compile_section`, `render_markdown`, `cmd_discover`, `profile_id`, `cmd_profile`, `cmd_compare`, `cmd_fixes`

@@ -263,6 +263,18 @@ def score(freq, distinct_days, has_control, recency=1.0):
     return round(0.30 * f + 0.24 * c + 0.15 * d + 0.15 * recency + 0.16 * 0.5, 2)
 
 # ----------------------------------------------------------------------------- proposal builders (REM->deep, deterministic floor)
+COMPILE_SKILLS = ("prepare-for-coordination", "execute-with-coordination")
+
+
+def compile_required(entry):
+    """CO-S0: large or multi-agent work starts from a compiled prompt; other work may (owner, 2026-12-31).
+
+    Tier and fan-out cap are declared in the goal state, so the answer is known before the work starts. The same
+    function is in audit-log.py and session-profile.py (standalone scripts); test_compile_scope.py fails if they differ."""
+    return (entry.get("tier") == "T2" or entry.get("skill") in COMPILE_SKILLS
+            or int(entry.get("fan_out") or 0) >= 2 or len(entry.get("agent_runs") or []) >= 2)
+
+
 def build_proposals(corpus):
     proposals, diary = [], {"added": 0, "merged": 0, "superseded": 0, "excluded": 0}
     seen = set()
@@ -418,7 +430,9 @@ def build_proposals(corpus):
     #    `dispatchable` and `provenance.refusals`. Three deterministic candidates, proposals only:
     #    presence gaps, decision requests still unanswered in the text a workflow received, and the
     #    gate's refusals by code. Evidence carries ids, shortnames, DR ids and codes - never text.
-    comp_runs = [e for e in corpus["audit"] if e.get("kind") == "skill" and ("compiled" in e or e.get("compiled_from"))]
+    #    Only work CO-S0 covers is counted: a small turn that skipped an optional step is not a gap.
+    comp_runs = [e for e in corpus["audit"] if e.get("kind") == "skill" and compile_required(e)
+                 and ("compiled" in e or e.get("compiled_from"))]
     comps = [e for e in corpus["audit"] if e.get("kind") == "compilation" and isinstance(e.get("compiled"), dict)]
     if comp_runs:
         gaps = [e for e in comp_runs if e.get("compiled") is False]
@@ -427,15 +441,15 @@ def build_proposals(corpus):
             e.get("shortname", "?"), e.get("tier") or "unset")} for e in gaps[:8]]
         proposals.append({
             "kind": "Control upgrade", "group": "Control upgrade",
-            "title": "CO-S0: {0}/{1} substantive turns ({2}%) recorded compiled: false".format(len(gaps), len(comp_runs), pct),
+            "title": "CO-S0: {0}/{1} large or multi-agent turns ({2}%) recorded compiled: false".format(len(gaps), len(comp_runs), pct),
             "sig": "CO-S0 compiled:false presence", "scope": "general", "confidence": "v", "source": "deterministic",
             "evidence": ev or [{"eid": comp_runs[0].get("id", "al-?"), "note": "every recorded run started compiled"}],
             "control": {"rung": "automated control",
-                        "text": ("Presence (mechanical): a substantive turn closes with compiled_from or compiled: false; "
-                                 "the consuming skill cites CO-S0 (pack fix F-26) and session-profile.py SP-27 flags "
-                                 "a gap above T0. A T0 closed question needs no compile - review each gap."),
+                        "text": ("Presence (mechanical): large or multi-agent work closes with compiled_from; "
+                                 "`audit-log.py selfcheck --gate` fails a turn that did not, the consuming skill cites "
+                                 "CO-S0 (pack fix F-26) and session-profile.py SP-27 flags it."),
                         "loc": "knowledge/agent-coordination.md#CO-S0"},
-            "boundary": "Presence is mechanical; whether a gap was a closed question is human review, never auto-judged.",
+            "boundary": "Tier and fan-out are what the turn declared; a turn that under-declared them is not seen here.",
             "_freq": max(1, len(gaps)), "_days": min(max(len(gaps), 1), 3), "_has_control": True})
     if comps:
         latest = {}

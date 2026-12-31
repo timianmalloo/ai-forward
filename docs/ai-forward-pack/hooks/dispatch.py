@@ -25,7 +25,7 @@ The pack never creates the file, so nothing is written unless a caller (the benc
 never into the working tree. `ms` is this process's time from main() to its exit code; the host's
 launch chain (git -> sh -> python start-up) is outside it. A write that fails is skipped.
 
-Usage: dispatch.py --host claude|grok|copilot|agy --event <host event name>
+Usage: dispatch.py --host claude|codex|grok|copilot|agy --event <host event name>
 """
 import argparse
 import contextlib
@@ -70,6 +70,9 @@ _PLAN = {
         "userPromptSubmitted": ("reread-guard.py",),
         "agentStop": ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"),
         "subagentStop": ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"),
+    },
+    "codex": {      # its lease guard and Stop gate stay their own commands: each is approved by its definition
+        "PreToolUse": ("git-identity-guard.py",),
     },
     "agy": {
         "PreToolUse": ("reread-guard.py", "git-identity-guard.py", "shell-shape-guard.py"),

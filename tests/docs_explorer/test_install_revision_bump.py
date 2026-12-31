@@ -26,7 +26,7 @@ from test_upstream_adoption_integration import (recovered_revision_108_install, 
                                                recovered_revision_116_install, recovered_revision_117_install,
                                                recovered_revision_118_install, recovered_revision_119_install,
                                                recovered_revision_120_install, recovered_revision_121_install,
-                                               recovered_revision_122_install, recovered_revision_123_install)
+                                               recovered_revision_122_install, recovered_revision_123_install, recovered_revision_124_install)
 
 REPO = Path(__file__).resolve().parents[2]
 INSTALL = "pack/adapters/INSTALL.md"
@@ -383,7 +383,7 @@ class Revision124MetadataTests(unittest.TestCase):
     """Revision 124: the controls dream drm-0011 asked for."""
 
     def test_revision_124_is_the_one_dream_0011_delta(self):
-        raw = (REPO / INSTALL).read_bytes()
+        raw = recovered_revision_124_install()
         frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
         self.assertRegex(frontmatter, r"(?m)^revision: 124$")
         self.assertIn("bundle_version: '2026.12.31.2'", frontmatter)
@@ -393,6 +393,21 @@ class Revision124MetadataTests(unittest.TestCase):
         self.assertEqual(315038, len(recovered_revision_123_install(raw)))
         with self.assertRaises(AssertionError):
             recovered_revision_123_install(raw.replace(b"area: claim-double-grant", b"area: claim-double-granT", 1))
+
+
+class Revision125MetadataTests(unittest.TestCase):
+    """Revision 125: the identity guard on Codex; compile required for large or multi-agent work."""
+
+    def test_revision_125_is_the_one_codex_and_compile_delta(self):
+        raw = (REPO / INSTALL).read_bytes()
+        frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
+        self.assertRegex(frontmatter, r"(?m)^revision: 125$")
+        self.assertIn("bundle_version: '2026.12.31.3'", frontmatter)
+        self.assertEqual(1, frontmatter.count("  - { type: "))
+        self.assertIn("area: codex-identity-guard-and-compile-scope", frontmatter)
+        self.assertEqual(317462, len(recovered_revision_124_install(raw)))
+        with self.assertRaises(AssertionError):
+            recovered_revision_124_install(raw.replace(b"area: dream-0011-controls", b"area: dream-0011-controlS", 1))
 
 
 if __name__ == "__main__":

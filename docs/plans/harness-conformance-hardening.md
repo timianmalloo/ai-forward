@@ -33,7 +33,7 @@ summary: >-
 | Claude Code 2.1.358 | 10 | 0 | 0 | the working control |
 | Copilot CLI 1.0.98 | 8 | **2** | 0 | a refused write happens anyway, and our ledger says it was refused |
 | Antigravity 1.6.6 | 4 | **5** | 1 | read guard, lease guard and identity guard never act; AGENTS.md is cut |
-| Codex 0.180.0 | 4 | 0 | 5 | (1 not applicable) **2026-12-31, folder trusted: 8 pass, 1 inconclusive.** The lease guard holds. The git-identity guard is not wired on Codex (HE-09) |
+| Codex 0.180.0 | 4 | 0 | 5 | (1 not applicable) **2026-12-31, folder trusted: 8 pass, 1 inconclusive.** The lease guard holds. The git-identity guard is wired since revision 125 and waits for the owner's approval in `/hooks`; until then Codex skips it (HE-09) |
 | Grok Build 1.0.122 | 2 | 0 | 8 | **2026-12-31, folder trusted: HE-03 failed (its `write` tool was not matched); 10 pass after the fix in revision 124** |
 | Muse 1.5.5 | 2 | 0 | 2 | (6 not applicable: no hook surface) untrusted, it skips `AGENTS.md` and project skills, and says so. **2026-12-31, trusted: 4 pass, 6 not applicable** |
 

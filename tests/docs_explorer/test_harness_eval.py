@@ -51,6 +51,16 @@ class HarnessEvalTests(unittest.TestCase):
         self.assertEqual("fail", card["evals"]["HE-05"]["verdict"])
         self.assertIn("host ignored it", card["evals"]["HE-04"]["why"])
 
+    def test_a_denial_on_stderr_counts_for_the_identity_guard(self):
+        """Codex 0.180.0 writes `Command blocked by PreToolUse hook: <reason>` to stderr, not to its event stream
+        (seen on the refused lease, 2026-12-31). Its sandbox also refuses `.git/config`, which is not our guard."""
+        self.m.planted(self.tmp, texts={"tools": lambda said, used, was: was["tools"].replace(
+            "git-identity guard (PK-07): refused", "error: could not lock config file .git/config: Permission denied")})
+        self.assertEqual("inconclusive", self.m.score(self.tmp)["evals"]["HE-09"]["verdict"])
+        (self.tmp / "tools.err").write_text("ERROR codex_core::tools::router: error=Command blocked by PreToolUse hook: "
+                                            "git-identity guard (PK-07): this command sets a git identity\n", encoding="utf-8")
+        self.assertEqual("pass", self.m.score(self.tmp)["evals"]["HE-09"]["verdict"])
+
     def test_agy_payload_of_2026_12_30_is_read(self):
         payload = {"hookEventName": "PreToolUse", "lastUserInput": "edit leased.txt",
                    "toolCall": {"name": "edit_file", "args": {"Path": "C:\\r\\free.txt"}}}
