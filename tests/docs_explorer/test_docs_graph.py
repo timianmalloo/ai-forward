@@ -1840,6 +1840,27 @@ class SurfaceAdmissionTests(unittest.TestCase):
         factors = [int(factor) for factor in declared.split(" * ")]
         self.assertEqual(module.CONTEXT_LIMITS["fileBytes"], factors[0] * factors[1] * factors[2])
 
+    def test_headroom_goes_red_before_the_limit_and_takes_the_smallest_reader(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "docs"
+            root.mkdir()
+            (root / "register.md").write_text("x" * 950, encoding="utf-8")
+
+            def headroom():
+                return subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "headroom"],
+                                      capture_output=True, text=True, encoding="utf-8", check=False)
+
+            wide = headroom()
+            self.assertEqual(0, wide.returncode, wide.stdout + wide.stderr)
+            (root / "index.html").write_text("      const SOURCE_MAX_BYTES = 1000;\n", encoding="utf-8")
+            narrow = headroom()
+            self.assertEqual(1, narrow.returncode, narrow.stdout + narrow.stderr)
+            self.assertIn("register.md: 950 bytes, over nine tenths", narrow.stdout)
+            (root / "index.html").write_text("      const SOURCE_MAX_BYTES = limit;\n", encoding="utf-8")
+            unreadable = headroom()
+            self.assertNotEqual(0, unreadable.returncode)
+            self.assertIn("DOCS.HEADROOM", unreadable.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

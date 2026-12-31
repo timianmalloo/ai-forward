@@ -1291,6 +1291,43 @@ def cmd_clear_flag(args):
     print(f"cleared flag by {args.by} on {args.id}" + (f"; review-by +{args.bump_review}d" if args.bump_review else ""))
     return cmd_derive(args)
 
+def source_limit(root):
+    """(bytes, reader) of the smallest limit among the readers of a Markdown source: this script and
+    each Explorer page. A consumer's <root>/index.html is never overwritten by a pack update, so it
+    can keep an older, smaller limit than the script has."""
+    limit, reader = CONTEXT_LIMITS["fileBytes"], "docs-graph.py fileBytes"
+    pages = [os.path.join(root, "index.html"),
+             os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "docs-explorer.template.html")]
+    for page in pages:
+        if not os.path.isfile(page):
+            continue
+        with open(page, encoding="utf-8", errors="replace") as handle:
+            for declared in re.findall(r"^\s*const SOURCE_MAX_BYTES = (.*?);", handle.read(), re.M):
+                if not re.fullmatch(r"[1-9]\d*( \* [1-9]\d*)*", declared):
+                    raise SystemExit(f"DOCS.HEADROOM: cannot read SOURCE_MAX_BYTES in {page}: {declared!r}")
+                page_limit = 1
+                for factor in declared.split(" * "):
+                    page_limit *= int(factor)
+                if page_limit < limit:
+                    limit, reader = page_limit, os.path.normpath(page)
+    return limit, reader
+
+def cmd_headroom(args):
+    """Fail before a source reaches the per-file limit: notice from half, failure over nine tenths."""
+    limit, reader = source_limit(args.root)
+    candidates, problems = _markdown_candidates(args.root)
+    failures = [f"{p['file']}: not measured: {p['problem']}" for p in problems]
+    for path, rel in candidates:
+        size = os.stat(path).st_size
+        if size * 10 > limit * 9:
+            failures.append(f"{rel}: {size} bytes, over nine tenths of the limit of {limit} ({reader})")
+        elif size * 2 >= limit:
+            print(f"headroom notice: {rel}: {size} bytes, {size * 100 // limit} % of the limit of {limit} ({reader})")
+    for failure in failures:
+        print(f"headroom FAIL: {failure}")
+    print(f"headroom: {len(candidates)} source(s), limit {limit} bytes, {len(failures)} without headroom")
+    return 1 if failures else 0
+
 def cmd_rollup(args):
     """Extract the markdown table under --heading from every matching artifact and merge."""
     arts, problems = scan(args.root)
@@ -1685,6 +1722,7 @@ def main():
         help="to:rel (repeatable), e.g. --link spec-checkout:implements")
     st.add_argument("--review-by", default=""); st.add_argument("--summary", default=""); st.add_argument("--force", action="store_true")
     sub.add_parser("snapshot")
+    sub.add_parser("headroom")
     ru = sub.add_parser("rollup"); ru.add_argument("--heading", required=True)
     ru.add_argument("--type", default=None, help="restrict to one artifact type (e.g. design)")
     ru.add_argument("--relative-to", default=None,
@@ -1739,6 +1777,7 @@ def main():
     if args.cmd == "clear-flag": sys.exit(cmd_clear_flag(args))
     if args.cmd == "stub":       sys.exit(cmd_stub(args))
     if args.cmd == "snapshot":   sys.exit(cmd_snapshot(args))
+    if args.cmd == "headroom":   sys.exit(cmd_headroom(args))
     if args.cmd == "rollup":     sys.exit(cmd_rollup(args))
 
 if __name__ == "__main__":
