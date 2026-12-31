@@ -1833,6 +1833,13 @@ class SurfaceAdmissionTests(unittest.TestCase):
         self.assertIn("tool-001.html", err)
         self.assertIn("PermissionError", err)
 
+    def test_the_explorer_reads_every_source_the_graph_admits(self):
+        module = load_module()
+        page = (REPO / "pack" / "templates" / "docs-explorer.template.html").read_text(encoding="utf-8")
+        declared = page.split("const SOURCE_MAX_BYTES = ", 1)[1].split(";", 1)[0]
+        factors = [int(factor) for factor in declared.split(" * ")]
+        self.assertEqual(module.CONTEXT_LIMITS["fileBytes"], factors[0] * factors[1] * factors[2])
+
 
 if __name__ == "__main__":
     unittest.main()

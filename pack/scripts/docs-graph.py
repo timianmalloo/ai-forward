@@ -73,8 +73,8 @@ POLICIES = {
 }
 CONTEXT_LIMITS = {
     "artifacts": 2000, "relationships": 20000,
-    "admittedSourceBytes": 64 * 1024 * 1024, "fileBytes": 1024 * 1024,
-    "generatedChunks": 1024, "chunkBytes": 64 * 1024, "stderrBytes": 64 * 1024,
+    "admittedSourceBytes": 64 * 1024 * 1024, "fileBytes": 4 * 1024 * 1024,
+    "generatedChunks": 2048, "chunkBytes": 64 * 1024, "stderrBytes": 64 * 1024,
 }
 PACKET_MIN_BYTES = 4096
 PACKET_MAX_BYTES = 1024 * 1024
