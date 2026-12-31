@@ -8,8 +8,8 @@ that a state costs microseconds. The `leases` runs then replay sampled traces th
 files and the whole hook (`cmd_hook`), and fail on any difference; that is the link between model and code.
 Who ought to hold a lease is taken from what each session was told, never from the functions under test.
 
-A step is as fine as the code is: `claim` is two steps (check, then append) because the script reads the
-ledger and later writes it, with no lock between. `pin`/`reclaim`/`renew`/`release` are a read, then a
+A step is as fine as the code is: `claim` is three steps (check, append, settle) because the script reads the
+ledger, writes it, and reads it again, with no lock between. A holder may also claim its own path again. `pin`/`reclaim`/`renew`/`release` are a read, then a
 compare-and-swap.
 
 Properties (one per run):
@@ -24,6 +24,7 @@ Output: `cases: N` (states checked), then `holds within ...` (exit 0) or the sho
 import argparse
 import collections
 import contextlib
+import functools
 import importlib.util
 import io
 import json
@@ -68,8 +69,8 @@ def ordered(events):
 # ------------------------------------------------------------------ leases
 
 Lease = collections.namedtuple("Lease", "now events pending granted")
-# events: ((kind, session, path, at), ...) in append order; pending: ((session, path, at), ...) checks that
-# passed and are not appended yet; granted: ((session, path, at), ...) claims that were answered `granted`.
+# events: ((kind, session, path, at), ...) in append order; pending: ((session, path, at, appended), ...)
+# claims under way that were not answered; granted: ((session, path, at), ...) claims answered `granted`.
 
 
 class Leases:
@@ -77,6 +78,8 @@ class Leases:
         self.core = core
         self.rows = []
         core.read_events = lambda _root: (ordered(self.rows), [], 1)
+        core.append_event = lambda _root, event: self.rows.append(dict(event, seq=1 + sum(
+            row["session"] == event["session"] for row in self.rows)))
 
     def start(self):
         return Lease(0, (), (), ())
@@ -97,7 +100,7 @@ class Leases:
 
     def steps(self, state):
         yield "clock +1", state._replace(now=state.now + 1)
-        waiting = {session for session, _path, _at in state.pending}
+        waiting = {claim[0] for claim in state.pending}
         holding = {(lease["session"], lease["path"]) for lease in self.live(state)}
         for session in SESSIONS:
             if session in waiting:
@@ -107,15 +110,32 @@ class Leases:
                     yield "{} releases {}".format(session, path), state._replace(
                         events=state.events + (("release", session, path, state.now),),
                         granted=tuple(g for g in state.granted if g[:2] != (session, path)))
-                elif self.decide(state, session, path) == "allow":
+                if self.decide(state, session, path) == "allow":
                     yield "{} claims {}: check passes".format(session, path), state._replace(
-                        pending=tuple(sorted(state.pending + ((session, path, state.now),))))
+                        pending=tuple(sorted(state.pending + ((session, path, state.now, False),))))
         for item in state.pending:
-            session, path, at = item
-            yield "{} claims {}: appended, told `granted`".format(session, path), state._replace(
-                events=state.events + (("claim", session, path, at),),
-                pending=tuple(p for p in state.pending if p != item),
-                granted=tuple(sorted(state.granted + (item,))))
+            session, path, at, appended = item
+            rest = tuple(p for p in state.pending if p != item)
+            if not appended:
+                yield "{} claims {}: appended".format(session, path), state._replace(
+                    events=state.events + (("claim", session, path, at),),
+                    pending=tuple(sorted(rest + ((session, path, at, True),))))
+                continue
+            answer, written = self.settle(state, session, path, at)
+            # Any answer but `granted` takes back what the session was told before about this path.
+            kept = tuple(g for g in state.granted if g[:2] != (session, path))
+            yield "{} claims {}: settled, told `{}`".format(
+                session, path, "granted" if answer == "allow" else "withdrawn"), state._replace(
+                    events=state.events + written, pending=rest,
+                    granted=tuple(sorted(kept + ((session, path, at),))) if answer == "allow" else kept)
+
+    def settle(self, state, session, path, at):
+        """The real settle_claim over this state -> (its answer, the rows it appended)."""
+        self.rows = self.materialise(state)
+        before = len(self.rows)
+        answer = self.core.settle_claim("memory", self.core.make_event(
+            "claim", session, session, "WI-" + session, path, at, TTL))["decision"]
+        return answer, tuple((row["kind"], row["session"], row["path"], int(row["at"])) for row in self.rows[before:])
 
     def write_exclusion(self, state):
         # Who holds a lease comes from what each session was TOLD, never from fold or lease_covers: those are
@@ -138,6 +158,9 @@ class Leases:
     def replay(self, states, real):
         """The same traces through the real files, and a write through the whole hook: each must agree."""
         compared = 0
+        # The hook lists every parent folder of a path to spell it as the disk does; a full temp folder made that
+        # most of the run. The checkout does not change during a replay, so each path is spelled once.
+        real._physical_spelling = functools.lru_cache(maxsize=None)(real._physical_spelling)
         with tempfile.TemporaryDirectory() as checkout:
             subprocess.run(["git", "init", "-q", checkout], check=True, capture_output=True, timeout=60)
             (Path(checkout) / "src").mkdir()
@@ -167,6 +190,18 @@ class Leases:
                     hook = real.hook_decision_of(json.loads(answer))
                     if hook != self.decide(state, session, TARGET):
                         return compared, "the hook and check differ for {}: {}".format(session, hook)
+                for session, path, at, appended in state.pending:
+                    if appended:                        # last: this one writes to the ledger
+                        compared += 1
+                        event = real.make_event("claim", session, session, "WI-" + session, path, at, TTL)
+                        before = len(real.read_events(folder)[0])
+                        disk = real.settle_claim(folder, event)["decision"]
+                        grown = len(real.read_events(folder)[0]) - before
+                        memory, written = self.settle(state, session, path, at)
+                        if (disk, grown) != (memory, len(written)):
+                            return compared, "settling differs for {} on {}: {} against {}".format(
+                                session, path, memory, disk)
+                        break
         return compared, None
 
 
@@ -276,7 +311,7 @@ def explore(model, broken, depth):
     return parents, None, None
 
 
-PROPERTIES = {"write-exclusion": (Leases, "write_exclusion", 8), "grant-exclusion": (Leases, "grant_exclusion", 7),
+PROPERTIES = {"write-exclusion": (Leases, "write_exclusion", 10), "grant-exclusion": (Leases, "grant_exclusion", 10),
               "epoch-unique": (Leader, "epoch_unique", 12), "join-fence": (Leader, "join_fence", 12)}
 
 
@@ -298,6 +333,9 @@ def main(argv=None):
     print("cases: {}".format(len(states)))
     if len(states) < 2:
         print("NOT A RESULT: nothing was explored")
+        return 3
+    if kind is Leases and not message and not any(state.granted for state in states):
+        print("NOT A RESULT: no session was ever told `granted`, so nothing could be violated")
         return 3
     if kind is Leases and args.replay:
         pool = sorted((s for s in states if s.events), key=repr)

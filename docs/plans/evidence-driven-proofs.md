@@ -135,6 +135,6 @@ S1 comes first because everything else writes to it. S3 and S4 can then run in p
 
 ## 8. Decisions for Tim
 
-1. **S1 to S3 in ai-forward:** approved and done (2026-12-30). Open: repair the double grant?
+1. **S1 to S3 in ai-forward:** approved and done (2026-12-30). The double grant S3 found is repaired in revision 123 (approved 2026-12-31).
 2. **Allow a property-test package in CFD-Workbench (S5)?** It is a new test-only dependency.
 3. **Retarget the Verus spec as in S7,** or keep a Rust pilot as well?

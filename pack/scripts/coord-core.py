@@ -403,6 +403,28 @@ def check(root, path, me, now, covers=None):
             "events_scanned": len(events), "code": None, "reason": ""}
 
 
+def settle_claim(root, event):
+    """Read the record again after a claim is appended; withdraw it when another live lease overlaps.
+
+    `check` and `append_event` are two steps with no lock between them, so two sessions can both pass the
+    check. Each one appends BEFORE it reads again, so at least one of them sees the other. Both may see
+    each other and both withdraw: that costs a retry, a double grant costs a merge. Ordering the two by
+    `at` would not do, because the earlier claim can be the later append.
+    The withdrawal is a release, so it also ends a lease this session already held on the same path.
+    """
+    decision = check(root, event["path"], event["session"], event["at"])
+    if decision["decision"] == "allow":
+        return decision
+    append_event(root, make_event("release", event["session"], event["agent"], event["wi"],
+                                  event["path"], event["at"]))
+    if decision["decision"] == "deny":
+        decision.update(code="COORD-CLAIM-RACED",
+                        reason="both sessions claimed at the same moment; your claim was withdrawn and "
+                               "you hold no lease on this pattern",
+                        remedy="wait a few seconds and claim again; the other claim may be withdrawn too")
+    return decision
+
+
 def _safe(value, limit=200):
     """Strip control characters and cap length before interpolating into the refusal.
 
@@ -431,8 +453,9 @@ def render(decision):
         return ("REFUSED  {path}\n"
                 "  held by   {holder} - {wi} - expires in {expires_in}s\n"
                 "  because   {reason}\n"
-                "  remedy    wait, claim a disjoint subset, or record a block on {wi}"
-                ).format(**decision)
+                "  remedy    {remedy}"
+                ).format(**dict({"remedy": "wait, claim a disjoint subset, or record a block on "
+                                           + decision["wi"]}, **decision))
     return ("NOT CHECKED  {path}\n"
             "  held by   unknown - this check did not run\n"
             "  because   {reason}\n"
@@ -5229,9 +5252,14 @@ def main(argv=None):
             if args.long_edit:
                 event["long_edit"] = args.long_edit
             append_event(root, event)
+            decision = settle_claim(root, event)
         except CoordError as exc:
             print("{}: {}".format(exc.code, exc), file=sys.stderr)
             return 2
+        if decision["decision"] != "allow":
+            append_decision(root, session, agent, args.path, decision)
+            print(render(decision))
+            return EXIT[decision["decision"]]
         print("granted  {}  {}".format(args.path, args.wi))
         return 0
 

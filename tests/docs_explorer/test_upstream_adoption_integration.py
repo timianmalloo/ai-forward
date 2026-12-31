@@ -20,10 +20,39 @@ ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM_MAIN_SHA = '0900e784594a2ce27d5110ca5b24ad170e5dbf7e'
 
 
+def recovered_revision_122_install(raw=None):
+    """Reverse only the revision123 metadata/archive, with immutable byte oracles (published 122 at 043ddb7)."""
+    if raw is None:
+        raw = (ROOT / 'pack/adapters/INSTALL.md').read_bytes()
+    prefix, frontmatter, body = raw.split(b'---\n', 2)
+    blocks = re.findall(rb'<details>\n<summary>.*?\n</details>', body, re.S)
+    if not blocks or 'Revision 122 — 30 December 2026'.encode('utf-8') not in blocks[0]:
+        raise AssertionError('The complete revision122 archive must precede all older history')
+    archive = blocks[0]
+    rows = archive.split(b'```yaml\nchanges:\n', 1)[1].split(b'\n```', 1)[0]
+    if (len(rows), hashlib.sha256(rows).hexdigest()) != (
+            1679, 'faecfeb741bb8305d1af7a2b870a1f0c6207ee380fff33ca6360071fe8a74d78'):
+        raise AssertionError('The recovered revision122 delta is not byte-exact')
+    if body.count(archive + b'\n\n') != 1:
+        raise AssertionError('The revision122 archive must occur exactly once')
+    body = body.replace(archive + b'\n\n', b'', 1)
+    if (len(body), hashlib.sha256(body).hexdigest()) != (
+            311348, '4d649bd71e30f2f7b594553689c6f82f2f8a541f27d1962e8959c323b900e96d'):
+        raise AssertionError('Reversal must recover every revision122 body/history byte')
+    prior_frontmatter = frontmatter.split(b'changes:\n', 1)[0] + b'changes:\n' + rows + b'\n'
+    for now, then in ((b'revision: 123\n', b'revision: 122\n'), (b"'2026.12.31.1'", b"'2026.12.30.2'")):
+        prior_frontmatter = prior_frontmatter.replace(now, then, 1)
+    recovered = b'---\n'.join((prefix, prior_frontmatter, body))
+    if (len(recovered), hashlib.sha256(recovered).hexdigest()) != (
+            313904, '7ca208f9783fb42ba3267f001c9ee499cacdb2802c8b219f98a5da29202ef571'):
+        raise AssertionError('Reversal must recover the complete revision122 source, not a projection')
+    return recovered
+
+
 def recovered_revision_121_install(raw=None):
     """Reverse only the revision122 metadata/archive and its two body lines, with immutable byte oracles (published 121 at 30c2685)."""
     if raw is None:
-        raw = (ROOT / 'pack/adapters/INSTALL.md').read_bytes()
+        raw = recovered_revision_122_install()
     prefix, frontmatter, body = raw.split(b'---\n', 2)
     blocks = re.findall(rb'<details>\n<summary>.*?\n</details>', body, re.S)
     if not blocks or 'Revision 121 — 30 December 2026'.encode('utf-8') not in blocks[0]:

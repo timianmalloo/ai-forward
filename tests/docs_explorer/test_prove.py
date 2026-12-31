@@ -99,11 +99,25 @@ class ExplorerTests(unittest.TestCase):
         return self.x.explore(model, getattr(model, name), depth), model
 
     def test_the_rules_hold(self):
-        for prop, depth in (("write-exclusion", 5), ("epoch-unique", 8), ("join-fence", 8)):
+        for prop, depth in (("write-exclusion", 6), ("grant-exclusion", 6), ("epoch-unique", 8), ("join-fence", 8)):
             with self.subTest(prop=prop):
                 (states, trace, message), _model = self.explore(prop, depth)
                 self.assertIsNone(message, trace)
                 self.assertGreater(len(states), 100)
+
+    def test_a_claim_that_does_not_read_again_yields_the_double_grant(self):
+        def trusting(core, _join):
+            core.settle_claim = lambda _root, _event: {"decision": "allow"}
+        (_states, trace, message), _model = self.explore("grant-exclusion", 6, trusting)
+        self.assertIn("both told `granted`", message or "")
+        self.assertEqual(6, len(trace), trace)
+
+    def test_the_replay_notices_a_settle_step_that_differs(self):
+        (states, _trace, _message), model = self.explore("grant-exclusion", 5)
+        picked = sorted((s for s in states if any(claim[3] for claim in s.pending)), key=repr)[:20]
+        real = self.x.load("coord-core")
+        real.settle_claim = lambda _root, _event: {"decision": "deny"}
+        self.assertIn("settling differs", model.replay(picked, real)[1] or "")
 
     def test_a_check_that_always_allows_yields_a_counterexample(self):
         kind, name, _depth = self.x.PROPERTIES["write-exclusion"]
@@ -113,7 +127,7 @@ class ExplorerTests(unittest.TestCase):
         core.check = lambda *args, **kwargs: dict(check(*args, **kwargs), decision="allow")
         _states, trace, message = self.x.explore(model, getattr(model, name), 4)
         self.assertIn("may write", message)
-        self.assertEqual(2, len(trace), trace)
+        self.assertEqual(3, len(trace), trace)
 
     def test_a_broken_rule_inside_the_lease_code_is_noticed(self):
         """The first version asked `fold` and `lease_covers` who held a lease, so breaking them hid itself."""
@@ -146,6 +160,19 @@ class ExplorerTests(unittest.TestCase):
         honest = model.decide
         model.decide = lambda state, session, path: "allow" if session == "b" else honest(state, session, path)
         self.assertIn("model and code differ", model.replay(picked, real)[1])
+
+    def test_a_run_in_which_nobody_holds_a_lease_is_not_a_result(self):
+        load_real = self.x.load
+
+        def refuse_all(name):
+            module = load_real(name)
+            if name == "coord-core":
+                module.check = lambda *_args, **_kwargs: {"decision": "deny"}
+            return module
+        with mock.patch.object(self.x, "load", refuse_all):
+            code, text = run(self.x.main, ["write-exclusion", "--depth", "4", "--replay", "0"])
+        self.assertEqual(3, code)
+        self.assertIn("no session was ever told", text)
 
     def test_a_run_cut_by_the_state_cap_is_not_a_result(self):
         with mock.patch.object(self.x, "STATE_CAP", 50):

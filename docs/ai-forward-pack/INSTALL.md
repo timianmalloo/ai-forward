@@ -1,12 +1,12 @@
 ---
 doc: INSTALL
 purpose: 'Deployment map and refresh changelog used by the portable bootstrap. For expert manual refreshes, `changes` lists the source paths and marked instruction sections to update. Preserve project-owned files and policy; the first-use path is one-line setup followed by a deliver request.'
-bundle_version: '2026.12.30.2'
-revision: 122
+bundle_version: '2026.12.31.1'
+revision: 123
 counts: { lenses: 23, skills: 31, knowledge_docs: 40, templates: 29, scripts: 49 }
 refresh_protocol: 'Compare your repo last-applied revision to the `revision` above. If it is lower, apply each entry in `changes` in order — re-copy the listed `paths` to their mapped destinations (deployment map in the body), re-apply the Copilot frontmatter wraps, and where an entry `deploy` says RE-PASTE, replace the managed blocks wholesale between their markers. Never overwrite an accumulated docs/docs-index.js.'
 changes:
-  - { type: changed, area: host-reply-vocabulary-size-limit-and-claims, paths: ['scripts/coord-core.py', 'scripts/pack-apply.py', 'scripts/context-budget.py', 'scripts/prove.py', 'adapters/hooks/dispatch.py', 'adapters/hooks/reread-guard.py', 'adapters/hooks/git-identity-guard.py', 'adapters/hooks/agy.ai-forward-hooks.json', 'adapters/hooks/README.md', 'adapters/antigravity/agy-surface.md', 'adapters/managed-blocks/AGENTS.block.md', 'context-budget.json', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. RE-PASTE the AGENTS managed block (10 KB shorter; same rules, detail in the cited standards). Update the hook scripts and .agents/hooks.json together. An existing Antigravity ownership guard with the shipped matcher gets the current tool names; an edited matcher or command is kept, and no guard is switched on. Then run `harness-eval.py run --record` to see it work on your host versions. `context-budget.py prefix --gate` now fails when AGENTS.md is over 22,000 bytes.', summary: 'Two hosts had no working write guard. Copilot CLI 1.0.98 ignored a deny sent only inside hookSpecificOutput: the reply now carries it at the top level. Antigravity 1.6.5 renamed its file tools: the guards and the parser read the new names, the git-identity guard runs there, and no pack hook approves a shell command. AGENTS.md is under the size Antigravity cuts at. prove.py records claims whose standing is computed from an oracle that was seen to fail. No trust, permission, identity or model change.' }
+  - { type: changed, area: claim-double-grant, paths: ['scripts/coord-core.py', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. One script changes. Update every checkout that shares a coordination record together: a session on the old script can still be granted a lease that a session on the new one holds.', summary: 'Two sessions that claimed one path at the same moment could both be told `granted` (5 of 60 two-way races). `coord claim` now reads the record again after it appends and withdraws when another live lease overlaps: exit 3, code COORD-CLAIM-RACED, and the message says to claim again. Both may withdraw; no two are granted. A record that becomes unreadable during a claim grants nothing (exit 4). No hook, permission, trust, identity or model change.' }
 ---
 
 ## Changelog — what changed since the last version
@@ -21,6 +21,15 @@ changes:
 So at any moment: the frontmatter `changes` = the latest delta (the refresh guide), and this section = the full rolling history.
 
 ### Prior revisions
+
+<details>
+<summary>Revision 122 — 30 December 2026 — write guards on Copilot and Antigravity, AGENTS.md size limit, claims register</summary>
+
+```yaml
+changes:
+  - { type: changed, area: host-reply-vocabulary-size-limit-and-claims, paths: ['scripts/coord-core.py', 'scripts/pack-apply.py', 'scripts/context-budget.py', 'scripts/prove.py', 'adapters/hooks/dispatch.py', 'adapters/hooks/reread-guard.py', 'adapters/hooks/git-identity-guard.py', 'adapters/hooks/agy.ai-forward-hooks.json', 'adapters/hooks/README.md', 'adapters/antigravity/agy-surface.md', 'adapters/managed-blocks/AGENTS.block.md', 'context-budget.json', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. RE-PASTE the AGENTS managed block (10 KB shorter; same rules, detail in the cited standards). Update the hook scripts and .agents/hooks.json together. An existing Antigravity ownership guard with the shipped matcher gets the current tool names; an edited matcher or command is kept, and no guard is switched on. Then run `harness-eval.py run --record` to see it work on your host versions. `context-budget.py prefix --gate` now fails when AGENTS.md is over 22,000 bytes.', summary: 'Two hosts had no working write guard. Copilot CLI 1.0.98 ignored a deny sent only inside hookSpecificOutput: the reply now carries it at the top level. Antigravity 1.6.5 renamed its file tools: the guards and the parser read the new names, the git-identity guard runs there, and no pack hook approves a shell command. AGENTS.md is under the size Antigravity cuts at. prove.py records claims whose standing is computed from an oracle that was seen to fail. No trust, permission, identity or model change.' }
+```
+</details>
 
 <details>
 <summary>Revision 121 — 30 December 2026 — live harness conformance evals (/harness-evals)</summary>
