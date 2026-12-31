@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2026-12-30T14:19:17Z",
+  "generated": "2026-12-31T02:55:46Z",
   "audit": [
     {
       "actor": null,
@@ -14003,6 +14003,31 @@ window.AUDIT_DATA = {
       "done_when": "drm-0011 is reviewable; both plans are written; /harness-evals runs live and each eval has a planted fault; gates green",
       "tier": "T2",
       "fan_out": 4
+    },
+    {
+      "id": "al-01MB4YRRQEVWP87QX10Q8VW0Q8",
+      "shortname": "rev122-host-guards-agents-size-claims",
+      "datetime": "2026-12-31T02:27:21Z",
+      "session": "ffb418eb",
+      "prompt": "answers: 1: yes 2: yes 3: yes 4: yes 5: commit and push you dont need a PR, you are the only worker on the repo and I am sole owner",
+      "summary": "Revision 122: the write guard works on Copilot CLI and Antigravity (live: 30 of 30 evals on Claude, Copilot and Antigravity), AGENTS.md cut from 29,460 to 19,209 bytes with a size gate, and prove.py plus a bounded explorer with 27 claims. The explorer refuted one claim: two sessions can both be told granted. Codex, Grok and Muse wait for the owner to trust their test folders.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "pack/scripts/prove.py",
+        "tools/explore-coordination.py",
+        "docs/proof/claims.jsonl",
+        "docs/plans/harness-conformance-hardening.md",
+        "docs/plans/evidence-driven-proofs.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Repair the Copilot and Antigravity guards, fit AGENTS.md under 22,000 bytes, build proof steps S1 to S3, commit and push.",
+      "done_when": "HE-02 to HE-05 and HE-09 pass live on both hosts, the size gate fails one byte over, every claim's standing is computed, all gates pass, and the change is on main.",
+      "tier": "T2"
     }
   ],
   "changes": [
@@ -15781,6 +15806,30 @@ window.AUDIT_DATA = {
         "after": "209af1e530a7379f7a697179bf6babbb0a534f17",
         "branch": "feat/harness-evals",
         "pushed": null,
+        "commits": []
+      }
+    },
+    {
+      "id": "cl-01MB4YRS4YGAH55401AVSGJJ36",
+      "datetime": "2026-12-31T02:27:22Z",
+      "session": "ffb418eb",
+      "kind": "decision",
+      "skill": "implement",
+      "title": "A claim's standing is computed, and a host guard is trusted only by live receipt",
+      "prompt": "answers: 1: yes 2: yes 3: yes 4: yes",
+      "summary": "docs/proof/claims.jsonl is an append-only register: claims and runs are rows, and prove.py derives proven, stale, unproven or refuted. A claim needs an oracle seen to fail on a planted fault. AGENTS.md has a hard size limit of 22,000 bytes, the smallest measured host cut less a margin.",
+      "rationale": "Two hosts ignored our guard while every offline test was green and the ledger said refused.",
+      "artifacts": [
+        "pack/scripts/prove.py",
+        "docs/proof/claims.jsonl",
+        "pack/context-budget.json"
+      ],
+      "tags": [],
+      "git": {
+        "before": "30c2685",
+        "after": "30c26859bfca4387f86a757e80411288bba4e958",
+        "branch": "feat/harness-evals",
+        "pushed": true,
         "commits": []
       }
     }

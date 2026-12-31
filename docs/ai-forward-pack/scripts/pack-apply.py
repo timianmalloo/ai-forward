@@ -159,6 +159,25 @@ def _refresh_legacy_ownership(value):
     elif isinstance(value, list):
         for item in value:
             _refresh_legacy_ownership(item)
+        _refresh_agy_matcher(value, launcher + "../scripts/coord-core.py hook --host agy")
+
+
+def _refresh_agy_matcher(entries, command):
+    """HOST-V: the matcher revisions up to 121 emitted names no tool Antigravity 1.6.5 has.
+
+    Only our handler moves. A handler somebody added to the same entry keeps the matcher it had."""
+    old = "write_to_file|replace_file_content|multi_replace_file_content"
+    for entry in list(entries):
+        if not isinstance(entry, dict) or entry.get("matcher") != old or not isinstance(entry.get("hooks"), list):
+            continue
+        ours = [item for item in entry["hooks"] if isinstance(item, dict) and item.get("command") == command]
+        theirs = [item for item in entry["hooks"] if item not in ours]
+        if ours and theirs:
+            entry["hooks"] = theirs
+            entry = dict(entry, hooks=ours)
+            entries.append(entry)
+        if ours:
+            entry["matcher"] = "edit_file|write_file|" + old
 
 
 def merge_hook_ownership(current_text):

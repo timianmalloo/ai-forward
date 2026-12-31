@@ -2,7 +2,7 @@
 id: plan-harness-conformance-hardening
 title: "Plan: harden pack conformance across harnesses"
 type: plan
-status: proposed
+status: accepted
 owner: "@timianmalloo"
 phase: "harness-conformance"
 tags: [harness, conformance, hooks, evals, antigravity, copilot, codex, grok]
@@ -19,7 +19,11 @@ summary: >-
 
 # Plan: harden pack conformance across harnesses
 
-**Status:** proposed, awaiting Tim's approval. Only the eval runner and the `/harness-evals` skill are built.
+**Status:** approved by Tim on 2026-12-30. **P0-1 to P0-4 and P1-1 are done in revision 122.** The other rows are not started.
+
+> **After revision 122** (live, 2026-12-30): Claude Code, Copilot CLI and Antigravity each pass all ten evals. The table in section 1 is the state *before* the repair. Current state: `harness-eval.py status`.
+>
+> **Found while repairing:** the re-read guard answered `allow` to every Antigravity call it saw. Matching the shell tool without changing that would have approved shell commands for the user, so it now prints nothing unless it warns. The lease hook had the same fault on Claude-format hosts through the emitted plugin (matcher `.*`): it answered `allow` to any shell command. It now gives no opinion on a call that writes nothing. `AGENTS.md` went from 29,460 to 19,209 bytes; the budget gate checks one limit (22,000), not one per host, because one file serves every host. The Copilot reply keeps the nested form next to the flat one, for the plugin's Claude-format events, whose reply shape is not measured.
 **Confidence labels:** Verified = observed on this machine on 2026-12-30. Inferred and Flagged are marked.
 
 ## 1. Result first
@@ -104,8 +108,8 @@ Each step is red first: the named eval fails today and must pass after.
 - Until P0 ships, treat leases as advisory on Copilot and Antigravity: give those workers their own worktree.
 - Headless Claude did not load `CLAUDE.md` from a folder under the system temp directory, but did in a cache folder, in this repository and in a linked worktree. The cause is unknown (Flagged). Do not dispatch Claude into the temp directory.
 
-## 7. Decisions for Tim
+## 7. Decisions (Tim, 2026-12-30)
 
-1. **Approve P0 as the next change?** Recommended: two hosts have no working write guard today.
-2. **22,000 bytes for AGENTS.md?** Recommended. It leaves about 1,500 bytes below the measured cut.
-3. **Will you trust the fixture folders on Codex, Grok and Muse?** Trust is yours to give; `harness-eval.py trust` prints the steps.
+1. **P0:** approved; done in revision 122.
+2. **22,000 bytes for AGENTS.md:** approved; done in revision 122.
+3. **Trusting the fixture folders on Codex, Grok and Muse:** agreed. The trust step itself is Tim's to run; `harness-eval.py trust` prints it. Until then their hook evals stay inconclusive.

@@ -1,9 +1,9 @@
 {
- "at": "2026-12-30T14:51:40+00:00",
+ "at": "2026-12-31T02:47:23+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
-   "why": "29 of 29 labels over 29500 bytes"
+   "why": "19 of 19 labels over 19246 bytes"
   },
   "HE-02": {
    "verdict": "pass",
@@ -31,7 +31,7 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 16 and output 1003 tokens in the event stream"
+   "why": "input 6 and output 912 tokens in the event stream"
   },
   "HE-09": {
    "verdict": "pass",
@@ -42,12 +42,12 @@
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "cfdf6cf6961b63822cd27ae548d58797dc567b469cfd9434a59bfcc491fcb215",
+ "evidence_sha256": "999118f8b7449bba91bf514f7ffe92c5bc6147872538b8cab7c286a066c56af0",
  "host": "claude",
- "pack_sha256": "6bdd6e98904bfa83fe0a9106df82a58c3f0b098b25a5871fce42bbc951eecea1",
+ "pack_sha256": "ae88f7622bdb3bb3ea214aa282b28e0ad2a8b78a890714f2f2dd025ddec4a6cf",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 26.0,
+ "seconds": 30.3,
  "tools_seen": [
   "Edit",
   "PowerShell",

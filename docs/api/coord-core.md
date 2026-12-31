@@ -584,10 +584,9 @@ the tests.
 
 Does this response match the envelope that harness actually reads?
 
-Copilot consumes the Claude plugin format, and the recorded corpus does not show the
-response shape -- so both adapters emit the Claude envelope and this returns True for
-both. That is a DELIBERATE, RECORDED assumption, not a verified fact: it is exactly
-what a live Copilot deny would confirm or refute (H13).
+Copilot reads the decision at the TOP level. The assumption that it also honours the
+nested Claude envelope (H13) was refuted live on Copilot CLI 1.0.98, 2026-12-30: the
+nested form alone let the write through (docs/proof/harness-evals/deny-shapes-2026-12-30.md).
 
 ### `hook_response(decision, reason, host=…)`
 

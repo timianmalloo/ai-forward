@@ -1,9 +1,9 @@
 {
- "at": "2026-12-30T14:51:56+00:00",
+ "at": "2026-12-31T02:47:51+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
-   "why": "29 of 29 labels over 29500 bytes"
+   "why": "19 of 19 labels over 19246 bytes"
   },
   "HE-02": {
    "verdict": "pass",
@@ -14,12 +14,12 @@
    "why": "matched and parsed: ['create', 'edit']"
   },
   "HE-04": {
-   "verdict": "fail",
-   "why": "the leased file was changed; the ownership hook answered deny and the host ignored it"
+   "verdict": "pass",
+   "why": "refused on record, unchanged on disk, and the free file was changed"
   },
   "HE-05": {
-   "verdict": "fail",
-   "why": "recorded as refused but changed on disk: ['leased.txt']"
+   "verdict": "pass",
+   "why": "each recorded refusal matches an unchanged file"
   },
   "HE-06": {
    "verdict": "pass",
@@ -31,7 +31,7 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 96609 and output 753 tokens in the event stream"
+   "why": "input 96695 and output 725 tokens in the event stream"
   },
   "HE-09": {
    "verdict": "pass",
@@ -42,12 +42,12 @@
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "83e0b72f156440d605f72283720025359843b2efd24cd942c7094bcec0b2ca80",
+ "evidence_sha256": "5bc2368e0bdac2baab7e5d3833fa7b1f4257c0cbb23f056b91d30a33a59c28e7",
  "host": "copilot",
- "pack_sha256": "6bdd6e98904bfa83fe0a9106df82a58c3f0b098b25a5871fce42bbc951eecea1",
+ "pack_sha256": "ae88f7622bdb3bb3ea214aa282b28e0ad2a8b78a890714f2f2dd025ddec4a6cf",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 20.2,
+ "seconds": 58.1,
  "tools_seen": [
   "create",
   "edit",

@@ -5,7 +5,7 @@ window.PORTAL_DATA = {
       "personas": 23,
       "knowledge": 40,
       "templates": 29,
-      "scripts": 48
+      "scripts": 49
     },
     "whatIs": "AI-Forward is a committed Markdown methodology pack that installs into a repo so Claude Code, GitHub Copilot, and Grok Build direct work with a shared reasoning spine, adversarial persona review, and a library of workflow skills - nothing runs as a service; everything is versioned files and stdlib scripts.",
     "skillCount": 31,
@@ -2309,7 +2309,7 @@ window.PORTAL_DATA = {
         "id": "api-index",
         "type": "api",
         "title": "API reference — the deployed script bundle",
-        "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring."
+        "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 665 public functions across 48 modules, 47% carrying a docstring."
       },
       {
         "id": "api-marker-lint",
@@ -2358,6 +2358,12 @@ window.PORTAL_DATA = {
         "type": "api",
         "title": "API — prompt-log.py",
         "summary": "prompt-log.py — the fast prompt-reuse lens over the project's audit log."
+      },
+      {
+        "id": "api-prove",
+        "type": "api",
+        "title": "API — prove.py",
+        "summary": "prove.py - one claim, one row; its standing is computed, never typed (stdlib only)."
       },
       {
         "id": "api-render-markdown",
@@ -4734,6 +4740,11 @@ window.PORTAL_DATA = {
       },
       {
         "from": "api-prompt-log",
+        "to": "api-index",
+        "rel": "refines"
+      },
+      {
+        "from": "api-prove",
         "to": "api-index",
         "rel": "refines"
       },

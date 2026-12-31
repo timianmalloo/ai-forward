@@ -21,7 +21,7 @@ window.PACK_INDEX = {
 {
 "id": "scripts",
 "label": "Scripts",
-"count": 48
+"count": 49
 },
 {
 "id": "personas",
@@ -36,7 +36,7 @@ window.PACK_INDEX = {
 {
 "id": "graph",
 "label": "Knowledge graph (docs/)",
-"count": 381
+"count": 382
 },
 {
 "id": "guides",
@@ -44,7 +44,7 @@ window.PACK_INDEX = {
 "count": 9
 }
 ],
-"total": 568,
+"total": 570,
 "items": [
 {
 "cat": "knowledge",
@@ -1196,7 +1196,7 @@ window.PACK_INDEX = {
 "summary": "pack-apply.py — apply the AI-Forward deployment map to a repo, mechanically and reversibly.",
 "path": "pack/scripts/pack-apply.py",
 "kind": "script",
-"text": "pack-apply.py pack-apply.py — apply the ai-forward deployment map to a repo, mechanically and reversibly. `/updatepack` and `/addpacktorepo` used to hand-apply install.md's deployment map, so every step a person could forget - re-pasting a managed block, deleting the wrapped copy of a doc whose load scope moved, converting claude.md to the `@agents.md` import, retiring a parity control that encoded the old invariant - was remembered or it was not. this script is the deployment map (install.md 1), run from the pack source against a target repo: pack-apply.py plan --source <ai-forward clone> --target <repo> # every action, no writes pack-apply.py apply --source <ai-forward clone> --target <repo> # do it, idempotently what it does, per artifact family (pack-owned names only - repo-local files are never touched): knowledge -> .claude/knowledge/<name>.md verbatim; .github/instructions/<name>.instructions.md (applyto-wrapped) for load: always|glob; .github/knowledge/<name>.md for load: skill|reference; the stale copy in the other copilot location is removed (ctx-e: a doc re-scoped to on-demand must stop attaching). skills -> .claude/skills/<name>/ (the whole directory: skill.md + reference/*.md); .github/prompts/<name>.prompt.md; .grok/skills/<name>/ (same files; grok build native, wins over claude-compat scan) agents -> .claude/agents/ (both sets); .github/agents/<name>.agent.md (renamed, `tools:` stripped); .grok/agents/<name>.md (`_agent` suffix stripped, `tools:` stripped) bundle -> docs/ai-forward-pack/{templates,scripts,hooks,readme,overview,research-synthesis, install,context-budget.json}; .github/hooks/ai-forward.json; .claude/settings.json (hooks merged, showthinkingsummaries set); .grok/hooks/ai-forward.json; .grok/rules/grok-surface.md (path map only — not knowledge docs); .gitignore lines; docs/index.html and docs/docs-index.js never created or overwritten by install — a content-creating skill instantiates the explorer shell, as its last action, once it has real content to show (v10; al0.2, pk-03) front doors -> agents.md: the managed block replaced wholesale between markers (appended if absent). claude.md: converted to `@agents.md` + the addendum block (ctx-b); the old file is backed up under docs/ai-forward-pack/retired/, and every paragraph that is not in agents.md (after toolchain-path normalisation) is kept above the addendum. controls -> a repo-local parity test that asserts claude.md carries the standing-method block (the old invariant) is rewritten into a shim asserting the new invariant through pack-doctor, its other assertions carried over where they can be read; the original is backed up beside the claude.md backup. repo-local deviations are honoured, not reverted: a destination that differs from the version the repo received at its installed revision is three-way merged (`git merge-file`) against the pack's old and new text; a clean merge lands as merge, a conflicting one is left untouched with the new pack text written under docs/ai-forward-pack/conflicts/ and reported as conflict for the skill to reconcile. the installed revision advances only in `apply`. re-running is a no-op. python 3.8+, stdlib only. exit 0 = applied/clean, 1 = conflicts or errors reported, 2 = usage. read_hook_settings merge_named_hook_bundles _refresh_legacy_startup _refresh_legacy_ownership merge_hook_ownership merge_claude_settings gitignore_negations _unlisted read norm_nl same frontmatter git default_source __init__ _project_name _stale_applier row rel _source_revision _target_revision _old_pack_text _contain _write _remove place _transform_like _merge knowledge skills agents bundle _settings _tracked_under _gitignore_withhold _gitignore _gitattributes _editorconfig front_doors _retire_parity_controls advance run_baselines run grok_agent_filename strip_tools replace_block normalise _outside_block unique_paragraphs parity_shim render_table summarize main"
+"text": "pack-apply.py pack-apply.py — apply the ai-forward deployment map to a repo, mechanically and reversibly. `/updatepack` and `/addpacktorepo` used to hand-apply install.md's deployment map, so every step a person could forget - re-pasting a managed block, deleting the wrapped copy of a doc whose load scope moved, converting claude.md to the `@agents.md` import, retiring a parity control that encoded the old invariant - was remembered or it was not. this script is the deployment map (install.md 1), run from the pack source against a target repo: pack-apply.py plan --source <ai-forward clone> --target <repo> # every action, no writes pack-apply.py apply --source <ai-forward clone> --target <repo> # do it, idempotently what it does, per artifact family (pack-owned names only - repo-local files are never touched): knowledge -> .claude/knowledge/<name>.md verbatim; .github/instructions/<name>.instructions.md (applyto-wrapped) for load: always|glob; .github/knowledge/<name>.md for load: skill|reference; the stale copy in the other copilot location is removed (ctx-e: a doc re-scoped to on-demand must stop attaching). skills -> .claude/skills/<name>/ (the whole directory: skill.md + reference/*.md); .github/prompts/<name>.prompt.md; .grok/skills/<name>/ (same files; grok build native, wins over claude-compat scan) agents -> .claude/agents/ (both sets); .github/agents/<name>.agent.md (renamed, `tools:` stripped); .grok/agents/<name>.md (`_agent` suffix stripped, `tools:` stripped) bundle -> docs/ai-forward-pack/{templates,scripts,hooks,readme,overview,research-synthesis, install,context-budget.json}; .github/hooks/ai-forward.json; .claude/settings.json (hooks merged, showthinkingsummaries set); .grok/hooks/ai-forward.json; .grok/rules/grok-surface.md (path map only — not knowledge docs); .gitignore lines; docs/index.html and docs/docs-index.js never created or overwritten by install — a content-creating skill instantiates the explorer shell, as its last action, once it has real content to show (v10; al0.2, pk-03) front doors -> agents.md: the managed block replaced wholesale between markers (appended if absent). claude.md: converted to `@agents.md` + the addendum block (ctx-b); the old file is backed up under docs/ai-forward-pack/retired/, and every paragraph that is not in agents.md (after toolchain-path normalisation) is kept above the addendum. controls -> a repo-local parity test that asserts claude.md carries the standing-method block (the old invariant) is rewritten into a shim asserting the new invariant through pack-doctor, its other assertions carried over where they can be read; the original is backed up beside the claude.md backup. repo-local deviations are honoured, not reverted: a destination that differs from the version the repo received at its installed revision is three-way merged (`git merge-file`) against the pack's old and new text; a clean merge lands as merge, a conflicting one is left untouched with the new pack text written under docs/ai-forward-pack/conflicts/ and reported as conflict for the skill to reconcile. the installed revision advances only in `apply`. re-running is a no-op. python 3.8+, stdlib only. exit 0 = applied/clean, 1 = conflicts or errors reported, 2 = usage. read_hook_settings merge_named_hook_bundles _refresh_legacy_startup _refresh_legacy_ownership _refresh_agy_matcher merge_hook_ownership merge_claude_settings gitignore_negations _unlisted read norm_nl same frontmatter git default_source __init__ _project_name _stale_applier row rel _source_revision _target_revision _old_pack_text _contain _write _remove place _transform_like _merge knowledge skills agents bundle _settings _tracked_under _gitignore_withhold _gitignore _gitattributes _editorconfig front_doors _retire_parity_controls advance run_baselines run grok_agent_filename strip_tools replace_block normalise _outside_block unique_paragraphs parity_shim render_table summarize main"
 },
 {
 "cat": "scripts",
@@ -1233,6 +1233,15 @@ window.PACK_INDEX = {
 "path": "pack/scripts/prompt-log.py",
 "kind": "script",
 "text": "prompt-log.py prompt-log.py — the fast prompt-reuse lens over the project's audit log. a tiny, stdlib-only front-end for browsing, searching, and **reusing** the prompts already recorded in the committed **audit log** (docs/audit/audit-log.jsonl). unified with the audit & change log standard (audit-and-change-log.md): there is **one store of prompts** — the audit log — and this is the reuse lens over it (its arrow-navigable stack + clipboard reuse), the companion to the broader /auditlog timeline/search/change-log/viewer. add log a prompt (writes a kind:prompt entry to the audit log) -> via audit-log.py list show the stack, newest first (label · time) search freeform search; matches contain all terms show print one entry in full (label, time, text) get print one entry's raw text only (for piping/copying) browse interactive stack: up/down move, right expand, left collapse, enter reuse pick like browse, pre-filtered by a search query (powers /searchprompts) reuse model (honest about the medium). a script cannot type into the copilot cli's input line, so \"reuse\" copies the chosen prompt to the clipboard (pbcopy, when present) and prints it — you paste it into your next prompt (cmd+v) and edit before sending. one store. the default store is the committed audit log (docs/audit/audit-log.jsonl), so every prompt the audit mandate records — skill runs, scripts, and prompts you `add` — is reusable here, and there is no second parallel prompt store. `add` writes through audit-log.py (the single writer of record, al0.1) as a kind:prompt entry. override the store with --store or $aiforward_prompt_log (e.g. a legacy <repo>/.aiforward/prompts.jsonl); the reader adapts to either schema. stdlib only; no third-party import. _repo_root resolve_store _ensure_store_dir _adapt display_label filter_raw load_entries append_entry _now_iso _derive_label _fmt_time newest_first filter_entries resolve_one copy_to_clipboard _sibling cmd_add _print_list cmd_list cmd_search cmd_show cmd_get _reuse _run_curses app visible _prompt_filter _interactive_ok cmd_browse cmd_pick cmd_selftest check build_parser main"
+},
+{
+"cat": "scripts",
+"id": "prove.py",
+"title": "prove.py",
+"summary": "prove.py - one claim, one row; its standing is computed, never typed (stdlib only).",
+"path": "pack/scripts/prove.py",
+"kind": "script",
+"text": "prove.py prove.py - one claim, one row; its standing is computed, never typed (stdlib only). a claim is worth its oracle, and an oracle nobody has seen fail proves nothing. so `check` runs each claim's oracle twice in a scratch copy of the repository: once as it is (green), once with the claim's planted fault in the code (it must fail). both runs are appended to the register with the hashes of the subject and the oracle, and a later change to either makes the claim `stale`. check [--claim id ...] [--record] [--jobs n] run oracles; --record appends the runs gaps every claim that is not proven, and what has no claim gate exit 1 when the gaps are worse than the recorded limits receipt --host h --eval he-nn oracle for a live claim: reads a harness-eval receipt self-test the five ways a false claim used to pass; each is refused register: docs/proof/claims.jsonl, append-only. `{\"kind\": \"claim\"}` rows define (the last row for an id wins); `{\"kind\": \"run\"}` rows are facts written by `check`; the last `{\"kind\": \"limits\"}` row is the ratchet. standing: `proven` = the oracle passed, checked at least one case, failed on the planted fault, and no hash has changed since. `stale` = a hash changed. `refuted` = the oracle fails now. `unproven` = anything else. levels: e1 example, e2 property, e3 every case in a stated bound, e4 machine-checked, l live receipt. e3 and e4 also need `link`, the oracle's own evidence that its model is the code. an oracle prints `cases: n` or unittest's `ran n tests`; exit 0 holds, 3 no evidence. any other exit must name what failed (`fail:`, `counterexample`, `not linked`): without that it is a crash, which refutes a green run and never counts as noticing the planted fault. problems_of read_register digest identity standing copy_tree cases_in ask plant check_one check work survey unclaimed over_limit show repo_root cmd_check cmd_gaps cmd_gate cmd_receipt _toy _judge cmd_self_test expect broken_since other_subject edited_during_the_check edited_after_a_failure main"
 },
 {
 "cat": "scripts",
@@ -1976,10 +1985,10 @@ window.PACK_INDEX = {
 "cat": "graph",
 "id": "api-index",
 "title": "API reference — the deployed script bundle",
-"summary": "Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring.",
+"summary": "Generated API reference for the pack's public surface — the deployed script bundle. 665 public functions across 48 modules, 47% carrying a docstring.",
 "path": "docs/api/index.md",
 "kind": "api",
-"text": "api reference — the deployed script bundle generated api reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring. api scripts generated index documents architecture"
+"text": "api reference — the deployed script bundle generated api reference for the pack's public surface — the deployed script bundle. 665 public functions across 48 modules, 47% carrying a docstring. api scripts generated index documents architecture"
 },
 {
 "cat": "graph",
@@ -2052,6 +2061,15 @@ window.PACK_INDEX = {
 "path": "docs/api/prompt-log.md",
 "kind": "api",
 "text": "api — prompt-log.py prompt-log.py — the fast prompt-reuse lens over the project's audit log. api scripts generated refines api-index"
+},
+{
+"cat": "graph",
+"id": "api-prove",
+"title": "API — prove.py",
+"summary": "prove.py - one claim, one row; its standing is computed, never typed (stdlib only).",
+"path": "docs/api/prove.md",
+"kind": "api",
+"text": "api — prove.py prove.py - one claim, one row; its standing is computed, never typed (stdlib only). api scripts generated refines api-index"
 },
 {
 "cat": "graph",

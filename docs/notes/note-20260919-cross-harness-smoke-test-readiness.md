@@ -48,9 +48,13 @@ no such event (CO12). Nothing below was promoted by reasoning.
 
 ## 2. Harness channel status on this machine (the smoke test's target list)
 
+> **Correction, 2026-12-30.** The *edit boundary* row below is history, not current state. Live evals found
+> that Copilot CLI 1.0.98 ignored our refusal and that Antigravity 1.6.6 never reached the guard. Revision 122
+> repairs both. The current state is `docs/proof/harness-evals/` (`harness-eval.py status`), never this table.
+
 | channel | Claude Code | Codex | Copilot CLI | Grok Build | Antigravity |
 |---|---|---|---|---|---|
-| edit boundary (PreToolUse deny) | **enforcing** (spike S5) | n/a (headless) | **enforcing** (CLI 1.0.80; fails open on a 30 s hook timeout) | observed-only | observed-only |
+| edit boundary (PreToolUse deny) | **enforcing** (spike S5) | n/a (headless) | was enforcing on CLI 1.0.80; **refuted on 1.0.98**, see the correction | observed-only | observed-only; **refuted on 1.6.6**, see the correction |
 | session start marker | executed | — | observed-only | observed-only | observed-only |
 | mail doorbell | executed (native message) | **`codex queue` verified** 2026-09-20 (S1: two queued pointers arrived as turns, quoted in the track's note) | observed-only | observed-only (S1 Grok session: `additionalContext` line not seen) | **enforced** 2026-09-20 (1.2.7, headless: the injected `ephemeralMessage` quoted verbatim; needs a registered project or `--add-dir`) |
 | dispatch (`coord dispatch --harness`) | **verified** 2026-09-19 (real `claude -p` child) | **verified** 2026-09-19 | unsupported (no headless CLI found) | not probed | not probed |

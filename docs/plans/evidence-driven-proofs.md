@@ -2,7 +2,7 @@
 id: plan-evidence-driven-proofs
 title: "Plan: proofs that are driven by evidence, with no false claims and no silent gaps"
 type: plan
-status: proposed
+status: accepted
 owner: "@timianmalloo"
 phase: "evidence-driven-proofs"
 tags: [formal-verification, proof-pack, claims, mutation-testing, model-checking, testing]
@@ -19,7 +19,17 @@ summary: >-
 
 # Plan: proofs driven by evidence
 
-**Status:** proposed. Nothing here is built except the harness evals, which already follow these rules.
+**Status:** S1 to S3 approved by Tim on 2026-12-30 and **built in revision 122**. S4 to S7 are not started.
+
+> **What S1 to S3 produced.** `prove.py` holds 27 claims in `docs/proof/claims.jsonl`. `prove.py gaps` prints the gaps and gate 1i stops them from growing. The explorer (`tools/explore-coordination.py`) checked every order of steps within its bounds. Three rules hold: write exclusion, unique leader epochs and the join fence.
+>
+> **It refuted one claim.** Two sessions can both be told `granted` for the same path, in four steps: both check, then both append. The write guard still refuses each of them while the other's lease is live, so no write is lost; both are blocked until a lease is released or expires. This is recorded as `refuted`, and is not repaired.
+>
+> **An independent reader blocked the first version** with ten findings. Two mattered most: the write-exclusion check asked the code under test who held a lease, so breaking that code hid itself; and a run could be recorded against code edited while it ran. Both are fixed and are now planted faults. This is the second time the author's own faults were not enough (section 5).
+>
+> **Known limit.** The gate trusts the run rows as committed. A person who types a run row with matching hashes would pass; only running `prove.py check` again shows it.
+>
+> **Differences from the plan.** A platform or tool version is recorded with each run but does not make a claim stale, because CI would then always disagree with the machine that recorded it. A live claim that is stale prints but does not fail CI, because renewing it needs a login. The gate re-reads recorded runs; it does not run every oracle twice.
 
 ## 1. What must become impossible
 
@@ -125,6 +135,6 @@ S1 comes first because everything else writes to it. S3 and S4 can then run in p
 
 ## 8. Decisions for Tim
 
-1. **Start with S1 to S3 in ai-forward?** Recommended: no new dependency, and it tests the idea on our riskiest code.
+1. **S1 to S3 in ai-forward:** approved and done (2026-12-30). Open: repair the double grant?
 2. **Allow a property-test package in CFD-Workbench (S5)?** It is a new test-only dependency.
 3. **Retarget the Verus spec as in S7,** or keep a Rust pilot as well?

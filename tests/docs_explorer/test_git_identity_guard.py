@@ -196,28 +196,31 @@ class MainSubprocessTests(unittest.TestCase):
                            capture_output=True, text=True, timeout=30)
         self.assertEqual(0, r.returncode, "a guard that cannot evaluate must never block a real tool call")
 
-    def test_agy_is_not_a_supported_host(self):
-        """Antigravity's PreToolUse deny contract is unverified in this pack (only `allow` is
-        observed, by reread-guard.py); rather than guess a shape that might silently fail
-        open or block everything, this guard is not wired for agy (left prose-only, AL0.2)."""
-        r = self._run("agy", {})
-        self.assertNotEqual(0, r.returncode, "agy is deliberately not an accepted --host value")
+    def test_agy_denies_with_the_reply_shape_it_honours(self):
+        """Antigravity 1.6.5 stopped a call on `{"decision": "deny"}` (2026-12-30, deny-shapes proof), which
+        ended the reason this guard was left unwired there."""
+        def call(command):
+            return self._run("agy", {"toolCall": {"name": "run_command", "args": {"CommandLine": command}}})
+        refused = call('git config user.name "x"')
+        self.assertEqual(0, refused.returncode)
+        self.assertEqual("deny", json.loads(refused.stdout)["decision"])
+        read = call("git config user.name")
+        self.assertEqual((0, ""), (read.returncode, read.stdout.strip()), "no opinion, never an approval")
 
 
 class HookConfigsWireTheGuardWhereGrounded(unittest.TestCase):
     """The guard is wired into every host config whose PreToolUse deny contract this pack
-    has grounded (claude, grok, copilot) and deliberately absent from agy's (unverified)."""
+    has grounded; agy's was grounded on 2026-12-30."""
 
     # Read through the dispatcher (B15): each config registers dispatch.py once per event.
     def test_claude_grok_and_copilot_run_the_guard_at_pretooluse(self):
         for host, event in (("claude", "PreToolUse"), ("grok", "PreToolUse"), ("copilot", "preToolUse")):
             self.assertIn("git-identity-guard.py", wired_scripts(host, event), host + " must run the guard")
 
-    def test_agy_does_not_claim_the_guard(self):
-        agy = [script for event in routes()["agy"] for script in wired_scripts("agy", event)]
-        self.assertTrue(agy)
-        self.assertNotIn("git-identity-guard.py", agy,
-                         "agy's PreToolUse deny contract is unverified; do not claim enforcement")
+    def test_agy_runs_the_guard_on_its_shell_tool(self):
+        self.assertIn("git-identity-guard.py", wired_scripts("agy", "PreToolUse"))
+        config = json.loads((GUARD.parent / "agy.ai-forward-hooks.json").read_text(encoding="utf-8"))
+        self.assertIn("run_command", config["ai-forward"]["PreToolUse"][0]["matcher"].split("|"))
 
 
 if __name__ == "__main__":
