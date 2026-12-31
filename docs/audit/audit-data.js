@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2026-12-31T13:43:07Z",
+  "generated": "2026-12-31T15:43:07Z",
   "audit": [
     {
       "actor": null,
