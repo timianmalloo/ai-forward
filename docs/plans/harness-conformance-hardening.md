@@ -19,7 +19,7 @@ summary: >-
 
 # Plan: harden pack conformance across harnesses
 
-**Status:** approved by Tim on 2026-12-30. **P0-1 to P0-4 and P1-1 are done in revision 122.** The other rows are not started.
+**Status:** approved by Tim on 2026-12-30. **P0-1 to P0-4 and P1-1 are done in revision 122.** P1-4 and P1-5 are done in revision 124 (2026-12-31). The other rows are not started.
 
 > **After revision 122** (live, 2026-12-30): Claude Code, Copilot CLI and Antigravity each pass all ten evals. The table in section 1 is the state *before* the repair. Current state: `harness-eval.py status`.
 >
@@ -33,9 +33,9 @@ summary: >-
 | Claude Code 2.1.358 | 10 | 0 | 0 | the working control |
 | Copilot CLI 1.0.98 | 8 | **2** | 0 | a refused write happens anyway, and our ledger says it was refused |
 | Antigravity 1.6.6 | 4 | **5** | 1 | read guard, lease guard and identity guard never act; AGENTS.md is cut |
-| Codex 0.180.0 | 4 | 0 | 5 | (1 not applicable) hooks need a trusted folder; not yet tested |
-| Grok Build 1.0.122 | 2 | 0 | 8 | hooks and skills need a trusted folder; not yet tested |
-| Muse 1.5.5 | 2 | 0 | 2 | (6 not applicable: no hook surface) untrusted, it skips `AGENTS.md` and project skills, and says so |
+| Codex 0.180.0 | 4 | 0 | 5 | (1 not applicable) **2026-12-31, folder trusted: 8 pass, 1 inconclusive.** The lease guard holds. The git-identity guard is not wired on Codex (HE-09) |
+| Grok Build 1.0.122 | 2 | 0 | 8 | **2026-12-31, folder trusted: HE-03 failed (its `write` tool was not matched); 10 pass after the fix in revision 124** |
+| Muse 1.5.5 | 2 | 0 | 2 | (6 not applicable: no hook surface) untrusted, it skips `AGENTS.md` and project skills, and says so. **2026-12-31, trusted: 4 pass, 6 not applicable** |
 
 Receipts: `docs/proof/harness-evals/`. The Copilot HE-04 and HE-05 failures, and Antigravity's five, were the same in every live run (five or more). An independent Test Architect read blocked the first version of the evals; its ten findings are fixed, and each scoring hole it found is now a planted fault.
 

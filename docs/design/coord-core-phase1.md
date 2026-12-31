@@ -164,6 +164,7 @@ Phase 1 is a CLI with no service, so the Observability Standard's span/RFC-9457 
 | `COORD-NOT-CHECKED-IDENTITY` | `AGENT_SESSION` unset | exit 4 |
 | `COORD-NOT-CHECKED-RECORD` | Record unreadable, absent, or containing a parse error | exit 4 |
 | `COORD-NOT-CHECKED-ROOT` | `COORD_ROOT` resolves outside the repo | exit 4 |
+| `COORD-CLAIM-OUTSIDE` | The path is not in this repository's checkout (revision 124) | exit 2 |
 | `COORD-CLAIM-SELF` | A claim over the coordination root itself | exit 2 |
 
 **Metric evidence.** A refusal is an **appended event**, not just a returned string — otherwise the most interesting thing the system does would be invisible. `tail` replays them. This is what makes *"wait on a refused claim"* derivable in Phase 2 with no new instrumentation.

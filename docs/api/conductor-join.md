@@ -40,6 +40,8 @@ Steps, in order, stop on the first red (the exit status is the failing step's nu
                                       ref is "not applicable" (S2 has no leader)
  0b. dirty-primary fence              refuses dirt outside .agents/log/ before merging or
                                       resuming with --continue (exit 12); changes stay in place
+ 0c. review fence                     a changed `load_bearing` path (join.json) needs --author-model
+                                      and a different --review-model (exit 15); the audit entry names both
   1. git merge --no-ff <branch>       a conflict stops here with the file list; resolve by hand,
                                       `git add`, `git commit --no-edit`, re-run with --continue
   2. audit marker                     `audit-log.py start --session <s> --skill execute-with-coordination`
@@ -65,6 +67,7 @@ join.json (default docs/coordination/join.json; --join <path> overrides; absent 
     "regenerate": [["python3", "docs/ai-forward-pack/scripts/coord-core.py", "regen"]],
     "gates":      [["python3", "docs/ai-forward-pack/scripts/run-verify-gates.py"]],
     "build":      [["dotnet", "build", "src/App/App.csproj", "-c", "Release"]],
+    "load_bearing": ["src/Domain/**"],
     "push_remote": "origin",
     "trailer_file": "docs/coordination/commit-trailer.txt" }
   A command whose first word is `python3` or `python` runs under THIS interpreter.
@@ -105,12 +108,14 @@ derived path during a join command can still be included. Joins require exclusiv
 | `--audit-goal` | _(no help text — coverage gap)_ |
 | `--audit-shortname` | the join's audit shortname |
 | `--audit-summary` | _(no help text — coverage gap)_ |
+| `--author-model` | vendor/model that wrote the branch |
 | `--continue` | the merge was resolved and committed by hand; fence the tree, then start at step 2 |
 | `--docs-only` | skip the recount (no test or product change) |
 | `--epoch` | _(no help text — coverage gap)_ |
 | `--join` | the join contract (default docs/coordination/join.json) |
 | `--no-build` | _(no help text — coverage gap)_ |
 | `--no-push` | _(no help text — coverage gap)_ |
+| `--review-model` | _(no help text — coverage gap)_ |
 | `--self-test` | prove a red step stops the join |
 | `--session` | audit session id (default $AGENT_SESSION, then join.json, then 'conductor') |
 | `--title` | the merge commit's title (the trailer is appended) |
@@ -156,6 +161,14 @@ the join before the merge with EXIT_DIRTY and the list of paths. Session logs ar
 because every session appends to its own file and the join's own chore commit carries them.
 The change is never stashed or committed here: whoever wrote it commits it under their name.
 
+### `review_fence(j, args, contract, log)`
+
+Step 0c - a join that changes a `load_bearing` path (join.json) names who wrote it and who reviewed
+it, and the two are different models. Returns the text the join's audit entry carries.
+
+An adversary that inherits the author's model shares its blind spots (drm-0011 p10). The names are what
+the coordinator typed: the fence makes the omission visible and refuses it, it cannot check the names.
+
 ### `join(args, root, contract, log=…, _after_fence=…)`
 
 **Coverage gap** — no docstring in the source.
@@ -169,5 +182,5 @@ shape, a hand-resolved file - stops at step 3 with NO join commit.
 
 ## Coverage
 
-- Public functions: **7** · documented: **5** (**71%**)
+- Public functions: **8** · documented: **6** (**75%**)
 - Undocumented (recorded, not invented): `repo_root`, `join`

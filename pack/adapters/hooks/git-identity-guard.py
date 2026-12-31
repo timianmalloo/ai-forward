@@ -93,10 +93,17 @@ def _command_text(host, payload):
         args = payload.get("tool_input") or payload.get("toolInput") or {}
     elif host == "copilot":
         args = payload.get("toolArgs") or {}
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except ValueError:
+                args = {}
     elif host == "agy":
         args = (payload.get("toolCall") or {}).get("args") or {}
     else:
         args = {}
+    if not isinstance(args, dict):
+        return None
     for key in COMMAND_KEYS:
         value = args.get(key)
         if isinstance(value, str) and value.strip():
