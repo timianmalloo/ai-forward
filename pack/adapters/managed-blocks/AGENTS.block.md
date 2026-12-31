@@ -172,10 +172,10 @@ every non-trivial task.
 - **Personas (dual-mode):** author in Peer Mode, review in Adversary Mode; the author never
   clears its own hard veto. Agents in `.github/agents/`; the operating standard in the
   `persona-audit` / `persona-cards` instructions.
-- **Workflows (30):** the prompts in `.github/prompts/` — twenty-five reasoning workflows
+- **Workflows (31):** the prompts in `.github/prompts/` — twenty-six reasoning workflows
   (`deliver`, `collectknowledge`, `adddomainexperts`, `create-proposal`, `specify`, `define-architecture`, `design-slice`, `ui-design`,
   `visualize`, `implement`, `investigate`, `document`, `adopt`, `forensicreview`, `code-hygiene`, `migrate`,
-  `updatepack`, `addpacktorepo`, `extendaibundle`, `optimize-graph`, `dream`, `apply-learnings`, `session-profiler`,
+  `updatepack`, `addpacktorepo`, `extendaibundle`, `optimize-graph`, `dream`, `apply-learnings`, `session-profiler`, `harness-evals`,
   `prepare-for-coordination`, `execute-with-coordination`),
   the `auditlog` lens over the audit & change log, the `also` turn-control utility, the `compile` prompt compiler (CO-S0), plus two prompt-log utilities, `prompts` and
   `searchprompts`. Templates: `docs/ai-forward-pack/templates/`.

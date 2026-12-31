@@ -18,7 +18,7 @@
     {"title": "Design an experience", "reader": "Engineer or designer responsible for a user-facing surface", "guide": "interfaces", "skills": ["ui-design", "visualize"]},
     {"title": "Coordinate parallel work", "reader": "Owner or coordinator of multiple tracks", "guide": "coordination", "skills": ["prepare-for-coordination", "execute-with-coordination"]},
     {"title": "Keep useful knowledge", "reader": "Engineer continuing or handing over a project", "guide": "knowledge", "skills": ["document", "auditlog", "prompts", "searchprompts"]},
-    {"title": "Learn and extend", "reader": "Team or pack maintainer improving the working method", "guide": "improvement", "skills": ["session-profiler", "dream", "apply-learnings", "extendaibundle"]}
+    {"title": "Learn and extend", "reader": "Team or pack maintainer improving the working method", "guide": "improvement", "skills": ["session-profiler", "harness-evals", "dream", "apply-learnings", "extendaibundle"]}
   ],
   "aliases": {
     "start": "overview",

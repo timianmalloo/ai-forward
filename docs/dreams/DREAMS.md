@@ -89,3 +89,14 @@ summary: >-
   DC-226/227 reclassified from register entries to unregistered classes; Copilot-deny discrepancy between
   two records left Flagged, not resolved.
 
+## drm-0011 - 2026-12-30
+- window: CFD-Workbench, last 30 days · 488 audit · 19 change · 5 mitigations · 59 markers · 452 register entries (read by hand: the miner parsed 0)
+- proposals: 18 (added 18 - merged 0 - superseded 0 - excluded/tainted 0)
+- highest-leverage: HOST-R - A control records its own reply as the outcome, so the ledger states a refusal that did not happen
+
+- corpus: CFD-Workbench at e6b3ddf0, read from a scratch clone; that repository was not changed. Also the
+  Gemini reliability report of 2026-12-30, checked against raw transcripts, and live harness evals.
+- coverage gap: 3 audit rows exist only on unmerged CFD branches and were not mined; 2 marker harvests are
+  local to CFD-Workbench and were left out; p12 onward come from the engine, p1 to p11 from reading.
+- nothing was promoted.
+

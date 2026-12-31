@@ -200,6 +200,17 @@
       "source_contract": "pack/commands/forensicreview/SKILL.md"
     },
     {
+      "skill": "harness-evals",
+      "problem": "Use this skill to ask every installed coding harness, live, whether instructions load, hooks fire, refusals hold, skills open and usage is recorded.",
+      "reader": "Team or pack maintainer improving the working method",
+      "prerequisites": "You need the harness command-line tools installed and signed in. Codex, Grok and Muse also need you to trust the fixture folders once. A run uses your own quota: two short sessions for each harness.",
+      "guide_home": "#improvement",
+      "reference_home": "#skill-harness-evals",
+      "example": "/harness-evals Has anything changed since the last receipts?",
+      "scope_limits": "If no hook ran, run the script's trust command and follow the step it prints for that harness. Only you can grant trust. An inconclusive result is not a pass. Read why, and what would settle it. Two evals depend on a model's answer, so repeat them once before calling a change a regression.",
+      "source_contract": "pack/commands/harness-evals/SKILL.md"
+    },
+    {
       "skill": "implement",
       "problem": "Use this skill after the requirement and design are clear enough to code. It implements through test-first increments, verifies the real behavior and produces evidence for review.",
       "reader": "Engineer implementing or repairing an existing system",

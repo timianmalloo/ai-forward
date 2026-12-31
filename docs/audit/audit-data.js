@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2026-10-22T21:52:32Z",
+  "generated": "2026-12-30T14:19:17Z",
   "audit": [
     {
       "actor": null,
@@ -13977,6 +13977,32 @@ window.AUDIT_DATA = {
         "verification_executed": true,
         "acceptance_met": true
       }
+    },
+    {
+      "id": "al-01MB3N1VNVFS5VN8PWMGFHP6E0",
+      "shortname": "dream-cfd-harness-evals-proof-plan",
+      "datetime": "2026-12-30T14:18:19Z",
+      "session": "ffb418eb",
+      "prompt": "run a dream session across the cfd-workspace local repo(s) also consult this: gemini-reliability-forensic-report-2026-12-30.html - come up with a plan for AI-Forward to harden conformance across harnesses - come up with a set of harness evals i can run from a new skill you add to ai-forward so I can make sure the gaps dont exist on harness revs - come up with a plan to use formal proofs that are truly evidence driven in the repos... we cant have false claims or silent gaps that cannot be observed through test coverage",
+      "summary": "drm-0011: 18 proposals, none promoted. Revision 121 adds /harness-evals and harness-eval.py. First receipts: Claude 10 pass; Copilot 2 fail (deny ignored, ledger false); Antigravity 5 fail (tool names, AGENTS.md cut); Codex and Grok inconclusive until folders are trusted. Two plans proposed.",
+      "kind": "skill",
+      "skill": "extendaibundle",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/dreams/drm-0011/index.html",
+        "docs/plans/harness-conformance-hardening.md",
+        "docs/plans/evidence-driven-proofs.md",
+        "pack/commands/harness-evals/SKILL.md",
+        "docs/proof/harness-evals/history.jsonl"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "A dream over CFD-Workbench and the Gemini report, turned into a conformance plan, a runnable harness-evals skill and an evidence-driven proof plan",
+      "done_when": "drm-0011 is reviewable; both plans are written; /harness-evals runs live and each eval has a planted fault; gates green",
+      "tier": "T2",
+      "fan_out": 4
     }
   ],
   "changes": [
@@ -15733,6 +15759,28 @@ window.AUDIT_DATA = {
         "after": "30b184b062358860cf5ce27554ba2b8bff069b3e",
         "branch": "fix/hermetic-fixtures-fail-closed-scans",
         "pushed": true,
+        "commits": []
+      }
+    },
+    {
+      "id": "cl-01MB3N2JDCK83J7BGZ7TWQC6V6",
+      "datetime": "2026-12-30T14:18:42Z",
+      "session": "ffb418eb",
+      "kind": "decision",
+      "skill": "extendaibundle",
+      "title": "Add live harness conformance evals (/harness-evals)",
+      "prompt": "come up with a set of harness evals i can run from a new skill you add to ai-forward so I can make sure the gaps dont exist on harness revs",
+      "summary": "Verdicts come from files, hook records and event streams, never from the model's account; only the human grants trust; a receipt goes stale on a new host version or changed hook code.",
+      "rationale": "Offline tests replay recorded payloads and stayed green while Copilot CLI ignored our deny and Antigravity renamed its tools.",
+      "artifacts": [
+        "pack/scripts/harness-eval.py"
+      ],
+      "tags": [],
+      "git": {
+        "before": "209af1e",
+        "after": "209af1e530a7379f7a697179bf6babbb0a534f17",
+        "branch": "feat/harness-evals",
+        "pushed": null,
         "commits": []
       }
     }

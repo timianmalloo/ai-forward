@@ -1,0 +1,15 @@
+{
+  "skill": "harness-evals",
+  "prompt": "Use /harness-evals to tell me whether any installed harness is stale against its receipts, prove the evals can fail, and do not start a live run. (Run in an AI-Forward clone workspace.)",
+  "setup": [],
+  "assertions": [
+    { "type": "file-exists", "path": ".claude/skills/harness-evals/SKILL.md" },
+    { "type": "file-exists", "path": ".github/prompts/harness-evals.prompt.md" },
+    { "type": "grep", "path": ".claude/skills/harness-evals/SKILL.md", "pattern": "never evidence" },
+    { "type": "cmd-exit", "cmd": ["python3", "docs/ai-forward-pack/scripts/harness-eval.py", "self-test"], "exit": 0 },
+    { "type": "grep-transcript", "pattern": "harness-eval\\.py status" },
+    { "type": "grep-transcript", "pattern": "harness-eval\\.py self-test" },
+    { "type": "grep-transcript", "pattern": "(?i)stale|never run|current" }
+  ],
+  "id": "harness-evals-01"
+}

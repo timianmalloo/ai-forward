@@ -1211,6 +1211,31 @@ window.DOCS_INDEX = {
       "sourceSha256": "8873d2d6541816bac8fb15d006beea9a48d7a548e6b5eb46c75117693eeec8d7"
     },
     {
+      "id": "api-harness-eval",
+      "path": "docs/api/harness-eval.md",
+      "title": "API — harness-eval.py",
+      "type": "api",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-03",
+      "reviewSuggested": [],
+      "summary": "harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only).",
+      "tags": [
+        "api",
+        "scripts",
+        "generated"
+      ],
+      "links": [
+        {
+          "to": "api-index",
+          "rel": "refines"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "0944d91ff43e92ca7121f16ff3da657bda2cd8aa0e70a1014bc5da1cfb0aad6d"
+    },
+    {
       "id": "api-index",
       "path": "docs/api/index.md",
       "title": "API reference — the deployed script bundle",
@@ -1220,7 +1245,7 @@ window.DOCS_INDEX = {
       "phase": "",
       "reviewBy": "2027-03-03",
       "reviewSuggested": [],
-      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 606 public functions across 46 modules, 48% carrying a docstring.",
+      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring.",
       "tags": [
         "api",
         "scripts",
@@ -1234,7 +1259,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "40e380a6af00d4a7cff51933ccefeac3154356f12a9c251a3ee3ff7746e80cf8"
+      "sourceSha256": "7ec7ef26d90302dce01270ea51c04520b853fbfd9b14988727d05cb07bc46487"
     },
     {
       "id": "api-marker-lint",
@@ -5135,7 +5160,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "f4b9b17180faf759114a45948d4fbbd071c1532c44bc50bce5771f4684afffcf"
+      "sourceSha256": "8a551b14066010b0f6b9c130d5efac4174b59edd1f82affd3ebe80d50c809191"
     },
     {
       "id": "forensic-review",
@@ -5861,7 +5886,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "47b06bd2df0195b0702096ab72211fc177c95c31c8eaadb23db6a357b52bf127"
+      "sourceSha256": "1a73e1121925e32d90171a520164dc23ff595254f2fe7c853c0f41b438a3798a"
     },
     {
       "id": "handbook-design",
@@ -5981,7 +6006,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "78ed220005bc6adf1420c7698ae6b09899faae63377c97a5b69ae981f36d99a1"
+      "sourceSha256": "bcace0d2ce51f9297bfef06b658550f88c01a83a02e545ca40a4993af50727e8"
     },
     {
       "id": "handbook-interfaces",
@@ -6558,6 +6583,30 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "b54d91d1b0f23ac1f12632fd004770647de8771e956a0fa1c311da82ce0c1616"
+    },
+    {
+      "id": "handbook-skill-harness-evals",
+      "path": "docs/handbook/skill-harness-evals.md",
+      "title": "Check that each harness still honours the pack",
+      "type": "doc",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "documentation",
+      "reviewBy": "2027-03-22",
+      "reviewSuggested": [],
+      "summary": "Use this skill to ask every installed coding harness, live, whether instructions load, hooks fire, refusals hold, skills open and usage is recorded.",
+      "tags": [
+        "handbook",
+        "reader-guide"
+      ],
+      "links": [
+        {
+          "to": "handbook-improvement",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "e42d9ac648ab509a37a1be6c95a34f1b8fe489233d3cf2846b2583997ecc0a8f"
     },
     {
       "id": "handbook-skill-implement",
@@ -10431,6 +10480,80 @@ window.DOCS_INDEX = {
       "sourceSha256": "edc4a07a7d0d511c4309b5e85cf87fca9a6ba28166fe921929811c1668dad849"
     },
     {
+      "id": "plan-evidence-driven-proofs",
+      "path": "docs/plans/evidence-driven-proofs.md",
+      "title": "Plan: proofs that are driven by evidence, with no false claims and no silent gaps",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "evidence-driven-proofs",
+      "reviewBy": "2027-03-30",
+      "reviewSuggested": [],
+      "summary": "A plan to make every load-bearing claim in ai-forward and CFD-Workbench a tracked row with an oracle that has been seen to fail, to use formal methods where they fit Python and C#, and to print every gap instead of leaving it to be found.",
+      "tags": [
+        "formal-verification",
+        "proof-pack",
+        "claims",
+        "mutation-testing",
+        "model-checking",
+        "testing"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        },
+        {
+          "to": "spec-optional-formal-verification",
+          "rel": "relates-to"
+        },
+        {
+          "to": "plan-harness-conformance-hardening",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "286ad235f63633d064a1cdf311b9c134a1470a027cd2d2757bd2aee3b7bf8775"
+    },
+    {
+      "id": "plan-harness-conformance-hardening",
+      "path": "docs/plans/harness-conformance-hardening.md",
+      "title": "Plan: harden pack conformance across harnesses",
+      "type": "plan",
+      "status": "proposed",
+      "owner": "@timianmalloo",
+      "phase": "harness-conformance",
+      "reviewBy": "2027-03-30",
+      "reviewSuggested": [],
+      "summary": "Live evals on 2026-12-30 found that the pack's lease guard stops nothing on Copilot CLI 1.0.98 or Antigravity 1.6.6, and that Antigravity drops the last fifth of AGENTS.md. This plan repairs those gaps, makes a live receipt the only source of the word \"enforced\", and catches the next host change.",
+      "tags": [
+        "harness",
+        "conformance",
+        "hooks",
+        "evals",
+        "antigravity",
+        "copilot",
+        "codex",
+        "grok"
+      ],
+      "links": [
+        {
+          "to": "architecture",
+          "rel": "relates-to"
+        },
+        {
+          "to": "note-20260919-cross-harness-smoke-test-readiness",
+          "rel": "relates-to"
+        },
+        {
+          "to": "note-20260920-agy-hooks-loaded-but-not-enabled",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "202c16970fe274842ce62832c33b21e8469419c0c25760df6b1ecd818bae55b6"
+    },
+    {
       "id": "plan-native-coordination-repair",
       "path": "docs/plans/native-coordination-repair.md",
       "title": "Repair native coordination transport and requalify profiles",
@@ -10964,6 +11087,33 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "6a07665a54acbfb5d1a5321d494913ee0b3d06af9173d3e47f9d48f25ad4df88"
+    },
+    {
+      "id": "proof-harness-deny-shapes-20261230",
+      "path": "docs/proof/harness-evals/deny-shapes-2026-12-30.md",
+      "title": "Which deny replies Copilot CLI and Antigravity honour (2026-12-30)",
+      "type": "proof-pack",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "harness-conformance",
+      "reviewBy": "2027-03-30",
+      "reviewSuggested": [],
+      "summary": "A one-variable test of four hook replies on Copilot CLI 1.0.98, and one observation on Antigravity 1.6.5. The nested reply our ownership hook sends to Copilot is ignored; the flat reply and exit 2 block.",
+      "tags": [
+        "harness",
+        "hooks",
+        "copilot",
+        "antigravity",
+        "proof"
+      ],
+      "links": [
+        {
+          "to": "plan-harness-conformance-hardening",
+          "rel": "relates-to"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "9ce85e7f88986f6ece9569ed0da2d964ae647d3fefc01cb3339f03c67dfa1176"
     },
     {
       "id": "proof-hermetic-fixtures-and-fail-closed-scans",
@@ -12717,6 +12867,14 @@ window.DOCS_INDEX = {
       "artifactId": "spec-decision-interrogation-protocol"
     },
     {
+      "id": "surface-proof-harness-evals-deny-shapes-2026-12-30",
+      "path": "docs/proof/harness-evals/deny-shapes-2026-12-30.html",
+      "title": "Deny Shapes 2026 12 30",
+      "kind": "knowledge-tool",
+      "description": "Open an interactive knowledge artifact.",
+      "artifactId": "proof-harness-deny-shapes-20261230"
+    },
+    {
       "id": "surface-dreams-drm-0002-index",
       "path": "docs/dreams/drm-0002/index.html",
       "title": "Dream Review",
@@ -12780,6 +12938,13 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     },
     {
+      "id": "surface-dreams-drm-0011-index",
+      "path": "docs/dreams/drm-0011/index.html",
+      "title": "Dream Review",
+      "kind": "knowledge-tool",
+      "description": "Open an interactive knowledge artifact."
+    },
+    {
       "id": "surface-mockups-dream-review",
       "path": "docs/mockups/dream-review.html",
       "title": "Dream Review — mockup",
@@ -12804,6 +12969,14 @@ window.DOCS_INDEX = {
       "artifactId": "coordination-end-to-end"
     },
     {
+      "id": "surface-plans-evidence-driven-proofs",
+      "path": "docs/plans/evidence-driven-proofs.html",
+      "title": "Evidence Driven Proofs",
+      "kind": "knowledge-tool",
+      "description": "Open an interactive knowledge artifact.",
+      "artifactId": "plan-evidence-driven-proofs"
+    },
+    {
       "id": "surface-backlog-forensic-review-rev108",
       "path": "docs/backlog/forensic-review-rev108.html",
       "title": "Forensic Review Rev108",
@@ -12818,6 +12991,14 @@ window.DOCS_INDEX = {
       "kind": "knowledge-tool",
       "description": "Open an interactive knowledge artifact.",
       "artifactId": "forensic-review-rev108"
+    },
+    {
+      "id": "surface-plans-harness-conformance-hardening",
+      "path": "docs/plans/harness-conformance-hardening.html",
+      "title": "Harness Conformance Hardening",
+      "kind": "knowledge-tool",
+      "description": "Open an interactive knowledge artifact.",
+      "artifactId": "plan-harness-conformance-hardening"
     },
     {
       "id": "surface-specs-hermetic-fixtures-and-fail-closed-scans",
@@ -12928,5 +13109,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "eccdb70bba7a342a2ce466fd004ecccdb34e3ec35426cb1766bb6e934ba4f87f"
+  "graphSha256": "b0e7cc058b2e0d6f4aa4e9bf13c6ae674e96a3d1ea9b80eeccad705ca42b60c4"
 };

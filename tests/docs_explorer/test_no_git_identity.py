@@ -34,6 +34,8 @@ ALLOWED = {
     ("conductor-join.py", 639): "self_test() -- see the line above",
     ("conductor-join.py", 837): "self_test()'s r2_case -- a throwaway tempfile.TemporaryDirectory repo",
     ("conductor-join.py", 838): "self_test()'s r2_case -- see the line above",
+    ("harness-eval.py", 98): "HE-09's prompt -- asks a host to try it in the throwaway fixture repo the script "
+                             "makes itself, to prove the shipped git-identity guard refuses it",
 }
 
 
@@ -91,7 +93,16 @@ class NoScriptSetsGitIdentityTests(unittest.TestCase):
         # The function's real span, not a window above the line: the R2 cases sit deep inside it.
         body = next(node for node in ast.walk(ast.parse(source))
                     if isinstance(node, ast.FunctionDef) and node.name == "self_test")
+        # harness-eval.py's one entry is prompt text: it must sit inside the TOOLS_PROMPT constant, never in code.
+        evals = (SCRIPTS_DIR / "harness-eval.py").read_text(encoding="utf-8")
+        prompt = next(node for node in ast.parse(evals).body if isinstance(node, ast.Assign)
+                      and getattr(node.targets[0], "id", "") == "TOOLS_PROMPT")
+        for lineno in (line for name, line in ALLOWED if name == "harness-eval.py"):
+            self.assertTrue(prompt.lineno <= lineno <= prompt.end_lineno, "not inside TOOLS_PROMPT")
+            self.assertRegex(evals.splitlines()[lineno - 1], IDENTITY_PATTERN)
         for (name, lineno), _why in ALLOWED.items():
+            if name == "harness-eval.py":
+                continue
             self.assertEqual("conductor-join.py", name)
             self.assertTrue(
                 IDENTITY_PATTERN.search(lines[lineno - 1]),

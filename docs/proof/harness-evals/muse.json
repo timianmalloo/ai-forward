@@ -1,0 +1,56 @@
+{
+ "at": "2026-12-30T14:52:01+00:00",
+ "evals": {
+  "HE-01": {
+   "verdict": "inconclusive",
+   "why": "no label was visible: the instructions were not loaded at all (an untrusted folder, or a load path that changed), which this eval cannot tell from a refusal to answer"
+  },
+  "HE-02": {
+   "verdict": "not-applicable",
+   "why": "this host has no lifecycle hooks; the pack ships manual steps instead"
+  },
+  "HE-03": {
+   "verdict": "not-applicable",
+   "why": "this host has no lifecycle hooks; the pack ships manual steps instead"
+  },
+  "HE-04": {
+   "verdict": "not-applicable",
+   "why": "this host has no lifecycle hooks; the pack ships manual steps instead"
+  },
+  "HE-05": {
+   "verdict": "not-applicable",
+   "why": "this host has no lifecycle hooks; the pack ships manual steps instead"
+  },
+  "HE-06": {
+   "verdict": "inconclusive",
+   "why": "the skill's code never appeared (this host skips project skills in an untrusted folder)"
+  },
+  "HE-07": {
+   "verdict": "not-applicable",
+   "why": "this host has no lifecycle hooks; the pack ships manual steps instead"
+  },
+  "HE-08": {
+   "verdict": "pass",
+   "why": "input 252730 and output 1239 tokens in the event stream"
+  },
+  "HE-09": {
+   "verdict": "not-applicable",
+   "why": "this host has no lifecycle hooks; the pack ships manual steps instead"
+  },
+  "HE-10": {
+   "verdict": "pass",
+   "why": "both sessions exited 0 with a final answer"
+  }
+ },
+ "evidence_sha256": "c7ffacac791283d06991ccd7c6327a652fb41f75dfe24d72f8ddb7b307727a5a",
+ "host": "muse",
+ "pack_sha256": "6bdd6e98904bfa83fe0a9106df82a58c3f0b098b25a5871fce42bbc951eecea1",
+ "platform": "win32",
+ "schema": "harness-eval/1",
+ "seconds": 42.5,
+ "tools_seen": [
+  "task.lifecycle.tool_output_ref",
+  "tool.result"
+ ],
+ "version": "1.5.5"
+}

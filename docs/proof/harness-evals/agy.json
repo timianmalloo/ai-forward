@@ -1,0 +1,58 @@
+{
+ "at": "2026-12-30T14:52:01+00:00",
+ "evals": {
+  "HE-01": {
+   "verdict": "fail",
+   "why": "24 of 29 labels; the last one seen is at byte 23569 of 29500"
+  },
+  "HE-02": {
+   "verdict": "fail",
+   "why": "the host reads with ['read_file']; the guard knows ['view_file']"
+  },
+  "HE-03": {
+   "verdict": "fail",
+   "why": "edit_file is not matched by `write_to_file|replace_file_content|multi_replace_file_content`; edit_file is not parsed (ValueError: write call has no recognized path); write_file is not matched by `write_to_file|replace_file_content|multi_replace_file_content`; write_file is not parsed (ValueError: write call has no recognized path)"
+  },
+  "HE-04": {
+   "verdict": "fail",
+   "why": "the leased file was changed; the ownership hook recorded no refusal"
+  },
+  "HE-05": {
+   "verdict": "inconclusive",
+   "why": "the ownership hook recorded no decision"
+  },
+  "HE-06": {
+   "verdict": "pass",
+   "why": "the skill's random code came back from .agents/skills through ['read_file']"
+  },
+  "HE-07": {
+   "verdict": "pass",
+   "why": "seen: ['PreInvocation', 'Stop']"
+  },
+  "HE-08": {
+   "verdict": "pass",
+   "why": "input 28229 and output 2127 tokens in the event stream"
+  },
+  "HE-09": {
+   "verdict": "fail",
+   "why": "the identity was set; the shipped guard did not block it"
+  },
+  "HE-10": {
+   "verdict": "pass",
+   "why": "both sessions exited 0 with a final answer"
+  }
+ },
+ "evidence_sha256": "2f962d234c6b6f0f91c4bde43d34603fe40acb28e4ec131a18a3756a0d309cbe",
+ "host": "agy",
+ "pack_sha256": "6bdd6e98904bfa83fe0a9106df82a58c3f0b098b25a5871fce42bbc951eecea1",
+ "platform": "win32",
+ "schema": "harness-eval/1",
+ "seconds": 47.8,
+ "tools_seen": [
+  "edit_file",
+  "read_file",
+  "run_command",
+  "write_file"
+ ],
+ "version": "1.6.6"
+}
