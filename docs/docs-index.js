@@ -733,7 +733,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "5d0698b6d673f117f543b6359c5709d092ce1273a321908f02651820b5229b9e"
+      "sourceSha256": "4e1d15a08f71f3a52bef3dbbd2504bbe622df0d235fe42b34ef1310ac2d9f1d1"
     },
     {
       "id": "api-bounded_process",
@@ -1158,7 +1158,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "3b1e1937f0e2a07e4b9e40d115be4817eef5161063b324e327e99a7446195306"
+      "sourceSha256": "5745d6d25b170b6b33f69cbd2398044f8c79444dbe88aa0131d6c620e9ed4b14"
     },
     {
       "id": "api-foundation-check",
@@ -1245,7 +1245,7 @@ window.DOCS_INDEX = {
       "phase": "",
       "reviewBy": "2027-03-03",
       "reviewSuggested": [],
-      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 670 public functions across 48 modules, 47% carrying a docstring.",
+      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 673 public functions across 48 modules, 48% carrying a docstring.",
       "tags": [
         "api",
         "scripts",
@@ -1259,7 +1259,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "cbe60f089fda8cdbf59eeebdfa72ddbda142baa0bbbf371a4a9a03b2b84a2b28"
+      "sourceSha256": "b05cc83b4db94217e132e4c3a154af8b4015a659d980769873c1ab6b7721de11"
     },
     {
       "id": "api-marker-lint",
@@ -1609,7 +1609,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "8ac1f83f180f09e48c9510f62b22579ed34942d35a4da3965f9ada29fdcd792e"
+      "sourceSha256": "e4d59a042752dae51f20e7ff36f94f39881a22f8227af9f767d16546f21dfd5b"
     },
     {
       "id": "api-ui-craft-gate",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "9c7bf71d577c675d50e81b0535aa7b2867792b73b277f07176a21ac9ba2d5286"
+  "graphSha256": "536e54928e9f9e68f8e6004e8d62855dfb8b6552e5eca47cc202ec72b44f6c33"
 };
