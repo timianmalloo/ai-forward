@@ -1,14 +1,14 @@
 window.PORTAL_DATA = {
   "meta": {
     "counts": {
-      "skills": 30,
+      "skills": 31,
       "personas": 23,
       "knowledge": 40,
       "templates": 29,
-      "scripts": 47
+      "scripts": 48
     },
     "whatIs": "AI-Forward is a committed Markdown methodology pack that installs into a repo so Claude Code, GitHub Copilot, and Grok Build direct work with a shared reasoning spine, adversarial persona review, and a library of workflow skills - nothing runs as a service; everything is versioned files and stdlib scripts.",
-    "skillCount": 30,
+    "skillCount": 31,
     "precisionNote": "This portal is the high-level, user-facing front door. It is a LENS over the repo's core knowledge, not a copy of it: the Foundations, UI, and Architecture sections list and link the structured artifacts (knowledge docs, ADRs, specs, designs) with derived summaries, while the artifacts themselves stay exactly where they are - as structured, individually-owned Markdown. Nothing here is hand-typed content that must be kept in sync; it is generated from those sources, so it cannot drift."
   },
   "sections": [
@@ -25,7 +25,7 @@ window.PORTAL_DATA = {
     {
       "id": "skills",
       "n": "3",
-      "title": "The 30 Skills"
+      "title": "The 31 Skills"
     },
     {
       "id": "agents",
@@ -251,6 +251,13 @@ window.PORTAL_DATA = {
           "when": "Periodically, to compound learnings across sessions.",
           "produces": "docs/dreams/ + HTML review",
           "handoff": "/apply-learnings"
+        },
+        {
+          "cmd": "/harness-evals",
+          "desc": "Run live conformance evals against each installed coding harness and compare them with the last receipt, so a harness revision that breaks the pack's controls is found before work depends on it.",
+          "when": "After any harness update, before a multi-harness run, and before a pack release.",
+          "produces": "docs/proof/harness-evals/<harness>.json receipts, an append-only history, and a result table with failures first",
+          "handoff": "/investigate for a failure, /dream for the class"
         },
         {
           "cmd": "/session-profiler",
@@ -2293,10 +2300,16 @@ window.PORTAL_DATA = {
         "summary": "graphify-setup.py - stand up the CODE knowledge graph and join it to the docs graph."
       },
       {
+        "id": "api-harness-eval",
+        "type": "api",
+        "title": "API — harness-eval.py",
+        "summary": "harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only)."
+      },
+      {
         "id": "api-index",
         "type": "api",
         "title": "API reference — the deployed script bundle",
-        "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 606 public functions across 46 modules, 48% carrying a docstring."
+        "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring."
       },
       {
         "id": "api-marker-lint",
@@ -3065,6 +3078,12 @@ window.PORTAL_DATA = {
         "type": "doc",
         "title": "Review an existing repository for evidence-backed risk",
         "summary": "Use this skill for a deep review of an existing codebase. It rebuilds the picture from code and docs, checks architecture, design, implementation and..."
+      },
+      {
+        "id": "handbook-skill-harness-evals",
+        "type": "doc",
+        "title": "Check that each harness still honours the pack",
+        "summary": "Use this skill to ask every installed coding harness, live, whether instructions load, hooks fire, refusals hold, skills open and usage is recorded."
       },
       {
         "id": "handbook-skill-implement",
@@ -3919,10 +3938,22 @@ window.PORTAL_DATA = {
         "summary": "Six phases, ranked by benefit ÷ cost, each landing with a control that was observed failing first: one interpreter resolver used everywhere; three lints..."
       },
       {
+        "id": "plan-evidence-driven-proofs",
+        "type": "plan",
+        "title": "Plan: proofs that are driven by evidence, with no false claims and no silent gaps",
+        "summary": "A plan to make every load-bearing claim in ai-forward and CFD-Workbench a tracked row with an oracle that has been seen to fail, to use formal methods where..."
+      },
+      {
         "id": "plan-harness-config-portability",
         "type": "doc",
         "title": "Refresh and complete portable five-harness configuration",
         "summary": "Reuse the upstream Git launcher, close the remaining Grok and legacy-emitter gaps, and make source sync and downstream settings upgrades safe and repeatable."
+      },
+      {
+        "id": "plan-harness-conformance-hardening",
+        "type": "plan",
+        "title": "Plan: harden pack conformance across harnesses",
+        "summary": "Live evals on 2026-12-30 found that the pack's lease guard stops nothing on Copilot CLI 1.0.98 or Antigravity 1.6.6, and that Antigravity drops the last fifth..."
       },
       {
         "id": "plan-multi-harness-runner",
@@ -4061,6 +4092,12 @@ window.PORTAL_DATA = {
         "type": "proof-pack",
         "title": "Proof Pack — Grok Build surface (revision 71)",
         "summary": "Proof that pack-apply and sync-pack deploy a native Grok Build surface (.grok/skills, agents, hooks, rules), that knowledge is not dumped into .grok/rules/,..."
+      },
+      {
+        "id": "proof-harness-deny-shapes-20261230",
+        "type": "proof-pack",
+        "title": "Which deny replies Copilot CLI and Antigravity honour (2026-12-30)",
+        "summary": "A one-variable test of four hook replies on Copilot CLI 1.0.98, and one observation on Antigravity 1.6.5. The nested reply our ownership hook sends to Copilot..."
       },
       {
         "id": "proof-hermetic-fixtures-and-fail-closed-scans",
@@ -4647,6 +4684,11 @@ window.PORTAL_DATA = {
       },
       {
         "from": "api-graphify-setup",
+        "to": "api-index",
+        "rel": "refines"
+      },
+      {
+        "from": "api-harness-eval",
         "to": "api-index",
         "rel": "refines"
       },
@@ -6166,6 +6208,11 @@ window.PORTAL_DATA = {
         "rel": "relates-to"
       },
       {
+        "from": "handbook-skill-harness-evals",
+        "to": "handbook-improvement",
+        "rel": "relates-to"
+      },
+      {
         "from": "handbook-skill-implement",
         "to": "handbook-workflow",
         "rel": "relates-to"
@@ -7411,6 +7458,21 @@ window.PORTAL_DATA = {
         "rel": "implements"
       },
       {
+        "from": "plan-evidence-driven-proofs",
+        "to": "architecture",
+        "rel": "relates-to"
+      },
+      {
+        "from": "plan-evidence-driven-proofs",
+        "to": "plan-harness-conformance-hardening",
+        "rel": "relates-to"
+      },
+      {
+        "from": "plan-evidence-driven-proofs",
+        "to": "spec-optional-formal-verification",
+        "rel": "relates-to"
+      },
+      {
         "from": "plan-harness-config-portability",
         "to": "defect-classes",
         "rel": "relates-to"
@@ -7418,6 +7480,21 @@ window.PORTAL_DATA = {
       {
         "from": "plan-harness-config-portability",
         "to": "plan-cross-platform-readiness",
+        "rel": "relates-to"
+      },
+      {
+        "from": "plan-harness-conformance-hardening",
+        "to": "architecture",
+        "rel": "relates-to"
+      },
+      {
+        "from": "plan-harness-conformance-hardening",
+        "to": "note-20260919-cross-harness-smoke-test-readiness",
+        "rel": "relates-to"
+      },
+      {
+        "from": "plan-harness-conformance-hardening",
+        "to": "note-20260920-agy-hooks-loaded-but-not-enabled",
         "rel": "relates-to"
       },
       {
@@ -7774,6 +7851,11 @@ window.PORTAL_DATA = {
         "from": "proof-grok-build-surface",
         "to": "plan-optimize-graph-grok-surface",
         "rel": "implements"
+      },
+      {
+        "from": "proof-harness-deny-shapes-20261230",
+        "to": "plan-harness-conformance-hardening",
+        "rel": "relates-to"
       },
       {
         "from": "proof-hermetic-fixtures-and-fail-closed-scans",

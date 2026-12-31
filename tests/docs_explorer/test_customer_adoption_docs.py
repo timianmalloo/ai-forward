@@ -77,6 +77,10 @@ class CustomerAdoptionDocsTests(unittest.TestCase):
                 if inserted_section is not None:
                     body = body.split(inserted_section, 1)[0]
                 body = body.replace('twenty-nine skills', 'thirty skills').replace('29 skills', '30 skills')
+                # Revision 121 added one skill: reverse exactly that addition, so the pin still covers every other word.
+                body = body.replace('31 skills', '30 skills').replace(
+                    'nine that support them (knowledge collection, live **harness evals**,',
+                    'eight that support them (knowledge collection,')
                 self.assertEqual(hashlib.sha256(body.encode('utf-8')).hexdigest(), expected,
                                  'Keep the full explanation; retaining only its heading is not preservation')
 

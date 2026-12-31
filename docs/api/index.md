@@ -9,7 +9,7 @@ links:
   - { to: architecture, rel: documents }
 review-by: "2027-03-03"
 summary: >-
-  Generated API reference for the pack's public surface — the deployed script bundle. 606 public functions across 46 modules, 48% carrying a docstring.
+  Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring.
 ---
 
 # API reference — the deployed script bundle
@@ -44,6 +44,7 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`dream.py`](dream.md) | 21 | 4 | 4 | dream.py - the AI-Forward dreaming / continuous-improvement consolidation harness. |
 | [`foundation-check.py`](foundation-check.md) | 2 | 0 | — | foundation-check.py — vendored-foundation drift detection (AI-Forward Pack). |
 | [`graphify-setup.py`](graphify-setup.md) | 11 | 4 | — | graphify-setup.py - stand up the CODE knowledge graph and join it to the docs graph. |
+| [`harness-eval.py`](harness-eval.md) | 38 | 15 | 6 | harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only). |
 | [`marker-lint.py`](marker-lint.md) | 1 | 0 | — | marker-lint.py - completeness check for the pack's inline decision markers. |
 | [`named_hook_bundles.py`](named_hook_bundles.md) | 0 | 0 | — | Merge source-owned hook bundles while preserving project-owned bundle names. |
 | [`obsidian-setup.py`](obsidian-setup.md) | 17 | 7 | — | obsidian-setup.py - stand up (and analyze) the Obsidian lens over an AI-Forward docs graph. |
@@ -70,5 +71,5 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`visual-assets-setup.py`](visual-assets-setup.md) | 12 | 5 | — | visual-assets-setup.py - wire up a generation backend for UI visual assets (AI-Forward). |
 | [`xaml-token-lint.py`](xaml-token-lint.md) | 9 | 0 | — | xaml-token-lint.py — first-slice token linter for XAML/native UI markup. |
 
-**Total** — 606 public functions across 46 modules, **288 documented (48%)**.
+**Total** — 644 public functions across 47 modules, **303 documented (47%)**.
 

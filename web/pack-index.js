@@ -11,7 +11,7 @@ window.PACK_INDEX = {
 {
 "id": "skills",
 "label": "Skills",
-"count": 30
+"count": 31
 },
 {
 "id": "templates",
@@ -21,7 +21,7 @@ window.PACK_INDEX = {
 {
 "id": "scripts",
 "label": "Scripts",
-"count": 47
+"count": 48
 },
 {
 "id": "personas",
@@ -36,7 +36,7 @@ window.PACK_INDEX = {
 {
 "id": "graph",
 "label": "Knowledge graph (docs/)",
-"count": 376
+"count": 381
 },
 {
 "id": "guides",
@@ -44,7 +44,7 @@ window.PACK_INDEX = {
 "count": 9
 }
 ],
-"total": 561,
+"total": 568,
 "items": [
 {
 "cat": "knowledge",
@@ -576,6 +576,15 @@ window.PACK_INDEX = {
 "path": "pack/commands/forensicreview/SKILL.md",
 "kind": "skill",
 "text": "/forensicreview perform a deep evidence-based architecture, design, implementation, and documentation review of an existing repository, then produce a prioritized risk and remediation backlog. skill: /forensicreview grounding (first action) input cast flow (rigor protocol, specialized) output artifact definition of done (exit gate) documentation & discoverability (last action)"
+},
+{
+"cat": "skills",
+"id": "harness-evals",
+"title": "/harness-evals",
+"summary": "Run live conformance evals against each installed coding harness (Claude Code, Codex, Copilot CLI, Grok Build, Antigravity, Muse) and compare them with the last receipt, so a harness revision that breaks instruction loading, hooks,…",
+"path": "pack/commands/harness-evals/SKILL.md",
+"kind": "skill",
+"text": "/harness-evals run live conformance evals against each installed coding harness (claude code, codex, copilot cli, grok build, antigravity, muse) and compare them with the last receipt, so a harness revision that breaks instruction loading, hooks, refusals, skills or usage records is found before work depends on it. use after any harness update, before a multi-harness run, and before a pack release. skill: /harness-evals grounding (first action) input the evals flow output artifact definition of done"
 },
 {
 "cat": "skills",
@@ -1143,6 +1152,15 @@ window.PACK_INDEX = {
 "path": "pack/scripts/graphify-setup.py",
 "kind": "script",
 "text": "graphify-setup.py graphify-setup.py - stand up the code knowledge graph and join it to the docs graph. what this is graphify (graphify.com, apache 2.0, pypi `graphifyy`) builds an on-device knowledge graph of a codebase that an ai assistant queries instead of grepping, with file:line citations and a provenance tag on every edge. this script wires it into an ai-forward repo and - the part that does not exist anywhere else - joins it to the pack's documentation graph. a repository has two knowledge graphs and the expensive defects live in the gap between them: * the docs graph (docs-index.js, from v2 frontmatter) holds intent * the code graph (graphify-out/graph.json) holds reality nothing normally traverses both, which is exactly why documentation drifts from code. --join computes the two gaps that matter: documentation with no implementation, and risk with no governance. design rules this honors (knowledge/code-knowledge-graph.md, gk1-gk16) * the docs graph stays the record; the code graph is a derived build output (gk2-gk3). * graph the source, never its generated projections (gk4) - .graphifyignore does this. * provenance is carried through: extracted -> verified, inferred -> inferred, ambiguous -> flagged (gk6). a citation is not a promotion. * the join is a lens: derived, never authoritative, and a prompt rather than a gate (gk11). usage graphify-setup.py --check # is graphify installed, built, ignored, joined? graphify-setup.py --install # uv tool install graphifyy + register the skill graphify-setup.py --init # write .graphifyignore + .gitignore rules graphify-setup.py --build # full, ignore-respecting re-extraction graphify-setup.py --join # write docs/lenses/code-doc-join.md ... --root <repo> --platform claude,copilot --dry-run --json stdlib only. python 3.8+. exit 0 on success, 1 on error, 2 on --check findings. detect_repo_kind ignore_template out write_text_lf graphify_exe run load_code_graph load_docs_graph resolve_reference _lens_staleness _git join_graphs render_join main"
+},
+{
+"cat": "scripts",
+"id": "harness-eval.py",
+"title": "harness-eval.py",
+"summary": "harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only).",
+"path": "pack/scripts/harness-eval.py",
+"kind": "script",
+"text": "harness-eval.py harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only). a pack control works only while the host still behaves as it did when the control was written. hosts change on their own schedule: on 2026-12-30 antigravity 1.6.5 had renamed every file tool our matchers named, and copilot cli 1.0.98 ignored the deny reply our ownership hook sends, while every offline test stayed green (they replay recorded payloads). this script asks the installed host itself. two short live sessions per harness, in throwaway fixture repositories with random canary values: reach no tools; the model lists the build labels it can see in the loaded instructions tools read, edit a free file, edit a file another session has leased, create, shell, skill the verdict is computed from files, hook records and the host's event stream. what the model says it did is never evidence; its text is read only for random values it could not otherwise know. list the evals, and which hosts have a launch recipe trust [--fixture-root d] create the fixture folders and say how to trust each one run [--harness all|a,b] [--record] run live; --record writes receipts under docs/proof/harness-evals score evidence_dir recompute the verdicts from saved evidence (no model call) status installed versions against the recorded receipts self-test planted faults: each eval must fail on the fault it exists for verdicts: pass | fail | inconclusive | not-applicable. `inconclusive` is never a pass. exit: 0 all pass or not applicable, 1 any fail, 3 nothing failed but something is inconclusive, stale or never run, 2 usage. it launches with each host's narrowest documented edit permission, and never with a trust-bypass or approve-all flag. codex, grok and muse skip project files in an untrusted folder, so fixtures live at fixed paths a person trusts once (`trust`). runs spend the account's own model quota (two short prompts each). load repo_root default_fixture_root tool_calls stream_objects stream_calls final_answer file_call usage_of _remove_fixture writable _write _git notes_document hook_config command entry build add_shipped matcher_of shipped_read_matcher child_env _json argv_for version_of session _unreadable run_host parse_writes hook_rows _matches score put digest pack_digest receipt_dir record previous show exit_code chosen cmd_run cmd_score cmd_status cmd_trust cmd_list planted _disk cmd_self_test main"
 },
 {
 "cat": "scripts",
@@ -1947,12 +1965,21 @@ window.PACK_INDEX = {
 },
 {
 "cat": "graph",
+"id": "api-harness-eval",
+"title": "API — harness-eval.py",
+"summary": "harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only).",
+"path": "docs/api/harness-eval.md",
+"kind": "api",
+"text": "api — harness-eval.py harness-eval.py - live conformance evals for the coding harnesses the pack runs on (stdlib only). api scripts generated refines api-index"
+},
+{
+"cat": "graph",
 "id": "api-index",
 "title": "API reference — the deployed script bundle",
-"summary": "Generated API reference for the pack's public surface — the deployed script bundle. 606 public functions across 46 modules, 48% carrying a docstring.",
+"summary": "Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring.",
 "path": "docs/api/index.md",
 "kind": "api",
-"text": "api reference — the deployed script bundle generated api reference for the pack's public surface — the deployed script bundle. 606 public functions across 46 modules, 48% carrying a docstring. api scripts generated index documents architecture"
+"text": "api reference — the deployed script bundle generated api reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring. api scripts generated index documents architecture"
 },
 {
 "cat": "graph",
@@ -3441,6 +3468,15 @@ window.PACK_INDEX = {
 },
 {
 "cat": "graph",
+"id": "handbook-skill-harness-evals",
+"title": "Check that each harness still honours the pack",
+"summary": "Use this skill to ask every installed coding harness, live, whether instructions load, hooks fire, refusals hold, skills open and usage is recorded.",
+"path": "docs/handbook/skill-harness-evals.md",
+"kind": "doc",
+"text": "check that each harness still honours the pack use this skill to ask every installed coding harness, live, whether instructions load, hooks fire, refusals hold, skills open and usage is recorded. handbook reader-guide relates-to handbook-improvement"
+},
+{
+"cat": "graph",
 "id": "handbook-skill-implement",
 "title": "Build the approved change with tests",
 "summary": "Use this skill after the requirement and design are clear enough to code. It implements through test-first increments, verifies the real behavior and produces evidence for review.",
@@ -4593,6 +4629,24 @@ window.PACK_INDEX = {
 },
 {
 "cat": "graph",
+"id": "plan-evidence-driven-proofs",
+"title": "Plan: proofs that are driven by evidence, with no false claims and no silent gaps",
+"summary": "A plan to make every load-bearing claim in ai-forward and CFD-Workbench a tracked row with an oracle that has been seen to fail, to use formal methods where they fit Python and C#, and to print every gap instead of leaving it to be found.",
+"path": "docs/plans/evidence-driven-proofs.md",
+"kind": "plan",
+"text": "plan: proofs that are driven by evidence, with no false claims and no silent gaps a plan to make every load-bearing claim in ai-forward and cfd-workbench a tracked row with an oracle that has been seen to fail, to use formal methods where they fit python and c#, and to print every gap instead of leaving it to be found. formal-verification proof-pack claims mutation-testing model-checking testing relates-to architecture relates-to spec-optional-formal-verification relates-to plan-harness-conformance-hardening"
+},
+{
+"cat": "graph",
+"id": "plan-harness-conformance-hardening",
+"title": "Plan: harden pack conformance across harnesses",
+"summary": "Live evals on 2026-12-30 found that the pack's lease guard stops nothing on Copilot CLI 1.0.98 or Antigravity 1.6.6, and that Antigravity drops the last fifth of AGENTS.md. This plan repairs those gaps, makes a live receipt the only source…",
+"path": "docs/plans/harness-conformance-hardening.md",
+"kind": "plan",
+"text": "plan: harden pack conformance across harnesses live evals on 2026-12-30 found that the pack's lease guard stops nothing on copilot cli 1.0.98 or antigravity 1.6.6, and that antigravity drops the last fifth of agents.md. this plan repairs those gaps, makes a live receipt the only source of the word \"enforced\", and catches the next host change. harness conformance hooks evals antigravity copilot codex grok relates-to architecture relates-to note-20260919-cross-harness-smoke-test-readiness relates-to note-20260920-agy-hooks-loaded-but-not-enabled"
+},
+{
+"cat": "graph",
 "id": "plan-native-coordination-repair",
 "title": "Repair native coordination transport and requalify profiles",
 "summary": "Red-first repairs for ACP extension notifications and native Agy refusal, followed by bounded real-profile qualification without changing trust or permission settings.",
@@ -4707,6 +4761,15 @@ window.PACK_INDEX = {
 "path": "docs/proof/grok-build-surface.md",
 "kind": "proof-pack",
 "text": "proof pack — grok build surface (revision 71) proof that pack-apply and sync-pack deploy a native grok build surface (.grok/skills, agents, hooks, rules), that knowledge is not dumped into .grok/rules/, and that grok hook payloads (camelcase / target_file) are accepted. red-first unit tests plus pack-doctor and deployed-agent parity. grok adapters pack-apply proof implements plan-optimize-graph-grok-surface relates-to note-20260914-grok-build-surface"
+},
+{
+"cat": "graph",
+"id": "proof-harness-deny-shapes-20261230",
+"title": "Which deny replies Copilot CLI and Antigravity honour (2026-12-30)",
+"summary": "A one-variable test of four hook replies on Copilot CLI 1.0.98, and one observation on Antigravity 1.6.5. The nested reply our ownership hook sends to Copilot is ignored; the flat reply and exit 2 block.",
+"path": "docs/proof/harness-evals/deny-shapes-2026-12-30.md",
+"kind": "proof-pack",
+"text": "which deny replies copilot cli and antigravity honour (2026-12-30) a one-variable test of four hook replies on copilot cli 1.0.98, and one observation on antigravity 1.6.5. the nested reply our ownership hook sends to copilot is ignored; the flat reply and exit 2 block. harness hooks copilot antigravity proof relates-to plan-harness-conformance-hardening"
 },
 {
 "cat": "graph",

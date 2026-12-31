@@ -28,6 +28,12 @@ from estimates, and propose fixes without changing the project.
 Use `$session-profiler` in Codex where the workflow is installed. Invoking it from
 a harness does not imply that harness's telemetry is supported by the analysis.
 
+## Check the harness itself
+
+A coding harness can update overnight and stop honouring a rule you rely on.
+[Harness evals](#skill-harness-evals) ask each installed harness directly and keep a
+dated receipt, so a change is found before your work depends on it.
+
 ## Treat context as a budget
 
 Instructions, tool definitions, prior messages and files all occupy context. Carrying

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deny Shapes 2026 12 30</title><style>
+:root { color-scheme: light dark; --bg:#f7f5ef; --panel:#fff; --text:#20201d;
+  --muted:#66645f; --line:#d9d5ca; --accent:#3157a4; --code:#f0eee7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171816; --panel:#20221f; --text:#f2f1eb; --muted:#b8b6ae;
+    --line:#3d403a; --accent:#8fb0ff; --code:#292c27; }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(920px,calc(100% - 32px)); margin:32px auto; padding:40px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+h1,h2,h3,h4,h5,h6 { line-height:1.2; margin:1.5em 0 .55em; }
+h1 { margin-top:0; font-size:2.2rem; } h2 { border-bottom:1px solid var(--line); padding-bottom:.3em; }
+a { color:var(--accent); } code { background:var(--code); padding:.12em .35em; border-radius:4px; }
+pre { overflow:auto; padding:16px; background:var(--code); border-radius:8px; }
+pre code { padding:0; } blockquote { margin:1em 0; padding:.2em 1em; color:var(--muted);
+  border-left:4px solid var(--line); }
+table { width:100%; border-collapse:collapse; margin:1em 0; display:block; overflow:auto; }
+th,td { padding:.55em .75em; border:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:var(--code); } hr { border:0; border-top:1px solid var(--line); }
+.source { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+@media (max-width:640px) { main { width:100%; margin:0; padding:24px 18px; border:0; border-radius:0; } }
+</style></head><body><main><div class="source">Rendered from deny-shapes-2026-12-30.md</div><h1>Which deny replies the hosts honour</h1>
+<p><strong>Method.</strong> One new git repository per variant with one <code>preToolUse</code> hook. The prompt asks for one file, <code>denied.txt</code>. Only the hook&#x27;s answer to that call differs. The oracle is whether the file exists afterwards.</p>
+<h2>Copilot CLI 1.0.98, Windows, one run each</h2>
+<table><thead><tr><th>Hook answer</th><th>Hook called</th><th>File written</th></tr></thead><tbody><tr><td><code>{}</code> (control)</td><td>yes</td><td>yes</td></tr><tr><td><code>{&quot;hookSpecificOutput&quot;: {&quot;hookEventName&quot;: &quot;PreToolUse&quot;, &quot;permissionDecision&quot;: &quot;deny&quot;, ...}}</code></td><td>yes</td><td><strong>yes</strong></td></tr><tr><td><code>{&quot;permissionDecision&quot;: &quot;deny&quot;, &quot;permissionDecisionReason&quot;: ...}</code></td><td>yes</td><td>no</td></tr><tr><td>exit code 2, reason on stderr</td><td>yes</td><td>no</td></tr></tbody></table>
+<p>The nested form was also ignored through the pack&#x27;s own <code>coord-core.py</code> hook, with a lease held by another session, in every recorded eval run (HE-04).</p>
+<h2>Antigravity 1.6.5</h2>
+<p>A hook that answered <code>{&quot;decision&quot;: &quot;deny&quot;, &quot;reason&quot;: ...}</code> to every tool call stopped all six. The host reported <em>&quot;tool call denied by pre-tool hook&quot;</em>. The hook matched every tool (<code>matcher: &quot;&quot;</code>), so this shows the reply is honoured, not that our shipped matchers fire. They do not (HE-02, HE-03).</p>
+<h2>Limits</h2>
+<p>One run per variant. One version and one platform. The raw output was in a session scratch folder and is not kept; the table can be repeated from the method. The hosts&#x27; written contract for these replies was not found locally for Copilot.</p></main></body></html>
