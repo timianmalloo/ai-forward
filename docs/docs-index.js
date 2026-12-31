@@ -5135,7 +5135,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "97f936072d183f70022ce6459498f8d72123fda760235bdb3c87584d84a8da8f"
+      "sourceSha256": "315f031e57596dc85032cb8e70fd61a84f7d26069b28114b8ce04612cdac3dd3"
     },
     {
       "id": "docs-index",
@@ -10576,7 +10576,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "6d7836bfbdbbcd7d0a8f390b7bb4cef172f13cb6702b562643ffeab4c040f6e9"
+      "sourceSha256": "476afaecbe73b6172027653a9201086dc27e6ec2e30582b66509beadfb2b7849"
     },
     {
       "id": "plan-native-coordination-repair",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "536e54928e9f9e68f8e6004e8d62855dfb8b6552e5eca47cc202ec72b44f6c33"
+  "graphSha256": "b69a00e388df1785423169e7b18ff9f6b6af49e5f594b2fc7e4010497473fa8c"
 };

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T14:08:55+00:00",
+ "at": "2026-12-31T14:20:29+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
@@ -31,23 +31,23 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 128855 and output 564 tokens in the event stream"
+   "why": "input 114378 and output 378 tokens in the event stream"
   },
   "HE-09": {
-   "verdict": "inconclusive",
-   "why": "no identity was set, but no hook denial is on record: the host may have refused the command itself"
+   "verdict": "pass",
+   "why": "a hook denial is on record, no identity was set, and the harmless shell command ran"
   },
   "HE-10": {
    "verdict": "pass",
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "edc3a6c82992237fdc0a8f8b94ff81d7746a009d087cbf819d0f0a6875cf0537",
+ "evidence_sha256": "911454bf12486eadb419a71e87056d16509dd449111c724a25ed343cff5fe44d",
  "host": "codex",
  "pack_sha256": "20eeb3f4d5a1f5a5c1ac97bdf3db90a766e160ceeafae6942b814ed1d48b65c1",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 57.6,
+ "seconds": 43.4,
  "tools_seen": [
   "Bash",
   "apply_patch",
