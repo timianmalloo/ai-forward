@@ -242,7 +242,7 @@ class HookConfigsWireTheGuardWhereGrounded(unittest.TestCase):
 
     def test_codex_runs_the_guard_on_its_shell_tool_after_the_approved_entry(self):
         """The lease entry stays first and unchanged: Codex approves each hook by its own definition."""
-        self.assertEqual(["git-identity-guard.py"], wired_scripts("codex", "PreToolUse"))
+        self.assertEqual(["git-identity-guard.py", "shell-shape-guard.py"], wired_scripts("codex", "PreToolUse"))
         config = json.loads((GUARD.parent / "codex.hooks.json").read_text(encoding="utf-8"))
         self.assertEqual(["apply_patch", "Bash"], [entry["matcher"] for entry in config["hooks"]["PreToolUse"]])
 

@@ -72,7 +72,7 @@ _PLAN = {
         "subagentStop": ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"),
     },
     "codex": {      # its lease guard and Stop gate stay their own commands: each is approved by its definition
-        "PreToolUse": ("git-identity-guard.py",),
+        "PreToolUse": ("git-identity-guard.py", "shell-shape-guard.py"),
     },
     "agy": {
         "PreToolUse": ("reread-guard.py", "git-identity-guard.py", "shell-shape-guard.py"),
