@@ -26,6 +26,7 @@ Render a human-facing Markdown artifact as a self-contained HTML companion.
 
 | Option | Help |
 |---|---|
+| `--force` | overwrite an HTML file this renderer did not write |
 | `--output` | _(no help text — coverage gap)_ |
 | `--title` | _(no help text — coverage gap)_ |
 

@@ -9,7 +9,7 @@ links:
   - { to: architecture, rel: documents }
 review-by: "2027-03-03"
 summary: >-
-  Generated API reference for the pack's public surface — the deployed script bundle. 673 public functions across 48 modules, 48% carrying a docstring.
+  Generated API reference for the pack's public surface — the deployed script bundle. 676 public functions across 48 modules, 48% carrying a docstring.
 ---
 
 # API reference — the deployed script bundle
@@ -29,7 +29,7 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`conductor-join.py`](conductor-join.md) | 8 | 6 | — | conductor-join.py - the join, as a script: every step gated by its exit code, none by a |
 | [`context-budget.py`](context-budget.md) | 21 | 12 | 6 | context-budget.py — the always-on context budget, measured (AI-Forward Pack). |
 | [`coord-board.py`](coord-board.md) | 14 | 7 | 2 | coord-board.py — the board: human transparency over agent messages (spec-board, D12). |
-| [`coord-core.py`](coord-core.md) | 104 | 80 | 37 | coord-core.py - agent coordination, Phase 1 walking skeleton. |
+| [`coord-core.py`](coord-core.md) | 105 | 81 | 37 | coord-core.py - agent coordination, Phase 1 walking skeleton. |
 | [`coord-decide.py`](coord-decide.md) | 12 | 3 | 3 | coord-decide.py - the Owner seat's mechanism: decision request -> numbered ruling (D6). |
 | [`coord-mail.py`](coord-mail.md) | 22 | 5 | 4 | coord-mail.py - the local message layer: per-session inbox files, ledger twins, bounded dispatch. |
 | [`coord-runner.py`](coord-runner.md) | 20 | 6 | 5 | Prepare and run an opt-in, qualified multi-harness coordination contract. |
@@ -40,7 +40,7 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`coord_transport.py`](coord_transport.md) | 3 | 3 | — | Bounded POSIX ACP / Agy session IO. Native harness policy remains authoritative. |
 | [`delivery.py`](delivery.md) | 37 | 10 | — | Conditional delivery routing and local checkpoint integrity, not a workflow runner. |
 | [`design-lint.py`](design-lint.md) | 3 | 2 | — | design-lint.py — token-reference linter for design-language docs (AI-Forward). |
-| [`docs-graph.py`](docs-graph.md) | 37 | 4 | 10 | docs-graph.py — the AI-Forward Pack docs script bundle (knowledge-visualization.md V18). |
+| [`docs-graph.py`](docs-graph.md) | 39 | 6 | 11 | docs-graph.py — the AI-Forward Pack docs script bundle (knowledge-visualization.md V18). |
 | [`dream.py`](dream.md) | 23 | 6 | 4 | dream.py - the AI-Forward dreaming / continuous-improvement consolidation harness. |
 | [`foundation-check.py`](foundation-check.md) | 2 | 0 | — | foundation-check.py — vendored-foundation drift detection (AI-Forward Pack). |
 | [`graphify-setup.py`](graphify-setup.md) | 11 | 4 | — | graphify-setup.py - stand up the CODE knowledge graph and join it to the docs graph. |
@@ -72,5 +72,5 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`visual-assets-setup.py`](visual-assets-setup.md) | 12 | 5 | — | visual-assets-setup.py - wire up a generation backend for UI visual assets (AI-Forward). |
 | [`xaml-token-lint.py`](xaml-token-lint.md) | 9 | 0 | — | xaml-token-lint.py — first-slice token linter for XAML/native UI markup. |
 
-**Total** — 673 public functions across 48 modules, **321 documented (48%)**.
+**Total** — 676 public functions across 48 modules, **324 documented (48%)**.
 

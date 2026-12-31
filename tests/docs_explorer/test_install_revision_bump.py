@@ -26,7 +26,8 @@ from test_upstream_adoption_integration import (recovered_revision_108_install, 
                                                recovered_revision_116_install, recovered_revision_117_install,
                                                recovered_revision_118_install, recovered_revision_119_install,
                                                recovered_revision_120_install, recovered_revision_121_install,
-                                               recovered_revision_122_install, recovered_revision_123_install, recovered_revision_124_install)
+                                               recovered_revision_122_install, recovered_revision_123_install, recovered_revision_124_install,
+                                               recovered_revision_125_install)
 
 REPO = Path(__file__).resolve().parents[2]
 INSTALL = "pack/adapters/INSTALL.md"
@@ -399,7 +400,7 @@ class Revision125MetadataTests(unittest.TestCase):
     """Revision 125: the identity guard on Codex; compile required for large or multi-agent work."""
 
     def test_revision_125_is_the_one_codex_and_compile_delta(self):
-        raw = (REPO / INSTALL).read_bytes()
+        raw = recovered_revision_125_install()
         frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
         self.assertRegex(frontmatter, r"(?m)^revision: 125$")
         self.assertIn("bundle_version: '2026.12.31.3'", frontmatter)
@@ -408,6 +409,22 @@ class Revision125MetadataTests(unittest.TestCase):
         self.assertEqual(317462, len(recovered_revision_124_install(raw)))
         with self.assertRaises(AssertionError):
             recovered_revision_124_install(raw.replace(b"area: dream-0011-controls", b"area: dream-0011-controlS", 1))
+
+
+class Revision126MetadataTests(unittest.TestCase):
+    """Revision 126: the fixes a consuming repository made for itself."""
+
+    def test_revision_126_is_the_one_consumer_tool_fixes_delta(self):
+        raw = (REPO / INSTALL).read_bytes()
+        frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
+        self.assertRegex(frontmatter, r"(?m)^revision: 126$")
+        self.assertIn("bundle_version: '2026.12.31.4'", frontmatter)
+        self.assertEqual(1, frontmatter.count("  - { type: "))
+        self.assertIn("area: consumer-tool-fixes", frontmatter)
+        self.assertEqual(319324, len(recovered_revision_125_install(raw)))
+        with self.assertRaises(AssertionError):
+            recovered_revision_125_install(raw.replace(b"area: codex-identity-guard-and-compile-scope",
+                                                       b"area: codex-identity-guard-and-compile-scopE", 1))
 
 
 if __name__ == "__main__":

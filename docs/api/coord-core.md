@@ -726,6 +726,10 @@ as broken. A tool that silently bases work on the wrong commit will be believed.
 
 Returns (sha, None) or (None, message).
 
+### `unlink_inward_junctions(path)`
+
+Unlink NTFS directory junctions under an approved root, without walking any reparse point.
+
 ### `classify_removals(attempts, after, exists=…)`
 
 What ACTUALLY happened to each attempted removal -- read back, never inferred (E14).
@@ -939,5 +943,5 @@ it; runtime paths stay in quoted expansions, never eval or interpolated source c
 
 ## Coverage
 
-- Public functions: **104** · documented: **80** (**77%**)
+- Public functions: **105** · documented: **81** (**77%**)
 - Undocumented (recorded, not invented): `make_event`, `read_decisions`, `request_log_path`, `read_request_events`, `cmd_leader`, `regen_command`, `record_regen_owed`, `regen_owed`, `clear_regen_owed`, `detect_harness`, `cmd_precommit`, `cmd_guard`, `session_contract_path`, `owner_rows_for_path`, `cmd_session_list`, `cmd_collaborate`, `cmd_request`, `cmd_worktree`, `cmd_session`, `cmd_metrics`, `cmd_track`, `cmd_install`, `cmd_staged_markers`, `cmd_doctor`
