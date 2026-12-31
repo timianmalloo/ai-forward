@@ -1861,6 +1861,21 @@ class SurfaceAdmissionTests(unittest.TestCase):
             self.assertNotEqual(0, unreadable.returncode)
             self.assertIn("DOCS.HEADROOM", unreadable.stderr)
 
+    def test_a_flag_keeps_an_inline_key_on_one_line_and_takes_any_reason(self):
+        module = load_module()
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "register.md"
+            path.write_text("---\nid: register\nreview-suggested: []\nsummary: s\n---\n\nbody\n", encoding="utf-8")
+            reason = "pattern \\d changed\nsecond line"
+
+            module.edit_frontmatter_flags(str(path), lambda flags, _fm: (
+                flags + [{"by": "other", "on": "2099-01-01", "reason": reason}], 0))
+
+            lines = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(7, len(lines))
+            self.assertEqual('review-suggested: [{ by: other, on: 2099-01-01, reason: "pattern \\d changed second line" }]',
+                             lines[2])
+
 
 if __name__ == "__main__":
     unittest.main()
