@@ -393,5 +393,12 @@ class WrittenRuleTests(unittest.TestCase):
                 self.assertIn(words, (REPO / path).read_text(encoding="utf-8"))
 
 
+class DreamReviewTemplate(unittest.TestCase):
+    def test_the_export_button_closes_its_aria_attribute(self):
+        page = (Path(__file__).resolve().parents[2] / "pack" / "templates"
+                / "dream-review.template.html").read_text(encoding="utf-8")
+        self.assertIn('aria-disabled="${any?"false":"true"}">Export', page)
+
+
 if __name__ == "__main__":
     unittest.main()
