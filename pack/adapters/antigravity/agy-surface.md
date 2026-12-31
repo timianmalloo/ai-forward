@@ -29,7 +29,7 @@ When the native `swarm` tool is present, `/prepare-for-coordination` can qualify
 
 `.agents/hooks.json` wires one named section, `ai-forward` (`enabled` is explicit; the host defaults it to true), with one command per event: `dispatch.py --host agy --event <event>` runs that event's hooks in one process (B15). A refresh removes the five per-hook sections earlier revisions shipped and keeps project-owned sections. Shape per event, from the host's own docs: `PreToolUse`/`PostToolUse` handlers sit under a `matcher` + `hooks` wrapper (`""` matches every tool); `PreInvocation` and `Stop` take handlers directly — a `PostToolUse` handler written in the direct form loads without complaint and never fires (measured 2026-09-20). The hooks it runs:
 
-- **re-read guard** (`reread-guard.py`, CTX-D) and **git-identity guard** (`git-identity-guard.py`, PK-07) on `PreToolUse`, matcher `read_file|view_file|run_command`. The identity guard answers `{"decision": "deny"}`; neither prints `allow` for a shell command
+- **re-read guard** (`reread-guard.py`, CTX-D) **git-identity guard** (`git-identity-guard.py`, PK-07) and **shell-shape guard** (`shell-shape-guard.py`, CT27: no heredoc, no pipe before a commit) on `PreToolUse`, matcher `read_file|view_file|run_command`. The last two answer `{"decision": "deny"}`; none prints `allow` for a shell command
 - **session-start audit marker** (`session-start.py`, AL4a) on `PreInvocation`
 - **mail doorbell** (`mail-doorbell.py`) on `PreInvocation` — the inbox count and a pointer, injected as steps, never a body
 - **heartbeat** (`heartbeat.py`) on `PostToolUse` (wrapped, matcher `""`) and `Stop` — a progress row in `$AGENT_SESSION`'s ledger

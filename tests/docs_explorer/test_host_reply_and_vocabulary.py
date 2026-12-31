@@ -114,6 +114,28 @@ class LeaseGuard(unittest.TestCase):
 
 
 class RefreshAndSize(unittest.TestCase):
+    def test_groks_write_tool_is_matched_and_an_installed_guard_gets_it(self):
+        """Seen live on Grok 1.0.122, 2026-12-31: `write` made a file and the ownership hook never ran."""
+        core = load("pack/scripts/coord-core.py", "vocabulary_grok_core")
+        apply = load("pack/scripts/pack-apply.py", "vocabulary_grok_apply")
+        shipped = core.native_hook_config("grok")
+        matcher = shipped["hooks"]["PreToolUse"][0]["matcher"]
+        for tool in ("write", "Write", "search_replace", "edit_file"):
+            self.assertIsNotNone(re.fullmatch(matcher, tool), tool)
+        before = json.loads(json.dumps(shipped))
+        before["hooks"]["PreToolUse"][0]["matcher"] = matcher.replace("|write|", "|")
+        self.assertEqual(shipped, json.loads(apply.merge_hook_ownership(json.dumps(before))))
+        before["hooks"]["PreToolUse"][0]["matcher"] = "Write"
+        self.assertEqual(before, json.loads(apply.merge_hook_ownership(json.dumps(before))), "an edited matcher is kept")
+        installed = json.loads((ROOT / ".grok/hooks/coord-ownership.json").read_text(encoding="utf-8"))
+        self.assertEqual(shipped, installed)
+
+    def test_the_eval_hook_command_is_the_same_on_every_run(self):
+        """Codex trusts a hook by its hash; a timestamp in the command undid the owner's approval on each run."""
+        source = (ROOT / "pack/scripts/harness-eval.py").read_text(encoding="utf-8")
+        self.assertIn('recorder, log = root / host / "recorder.py", root / host / "hooks.jsonl"', source)
+        self.assertNotIn('hook_config(host, recorder, evidence', source)
+
     def test_a_refresh_migrates_only_the_shipped_matcher(self):
         apply = load(ROOT / "pack" / "scripts" / "pack-apply.py", "vocab_apply")
         core = load(CORE, "vocab_core3")

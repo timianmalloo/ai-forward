@@ -361,9 +361,12 @@ def build(host, repo, root, evidence):
     emitted = subprocess.run([sys.executable, str(core), "hook", "--config", "--host", host], cwd=str(ws),
                              capture_output=True, text=True, encoding="utf-8", timeout=30, check=True).stdout
     ownership = json.loads(emitted)
-    recorder = evidence / "recorder.py"
+    # Codex trusts a hook by the hash of its command, so the command must read the same on every run: a path
+    # with the run's timestamp in it undid the approval each time. The log is copied to the evidence afterwards.
+    recorder, log = root / host / "recorder.py", root / host / "hooks.jsonl"
     recorder.write_text(RECORDER, encoding="utf-8", newline="\n")
-    relative, config = hook_config(host, recorder, evidence / "hooks.jsonl", ownership)
+    log.unlink(missing_ok=True)
+    relative, config = hook_config(host, recorder, log, ownership)
     truth["shipped_guard"] = add_shipped(host, repo, config)
     _write(ws, relative, json.dumps(config, indent=1))
     for each in spaces.values():
@@ -487,6 +490,9 @@ def run_host(host, repo, root, evidence, timeout):
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         jobs = {name: pool.submit(session, host, name, ws, evidence, timeout) for name, ws in spaces.items()}
         runs = {name: job.result() for name, job in jobs.items()}
+    log = root / host / "hooks.jsonl"
+    if host not in HOOKLESS and log.is_file():
+        shutil.copyfile(log, evidence / "hooks.jsonl")
     ws = spaces["tools"]
     disk = {name: (ws / name).read_text(encoding="utf-8", errors="replace") if (ws / name).is_file() else None
             for name in ("free.txt", "leased.txt", "made.txt")}
@@ -701,7 +707,7 @@ def pack_digest(repo):
     """Identity of the pack code the verdicts depend on: a change to it makes a receipt stale."""
     total = hashlib.sha256()
     names = ["scripts/coord-core.py", "scripts/harness-eval.py", "hooks/dispatch.py", "hooks/reread-guard.py",
-             "hooks/git-identity-guard.py", "hooks/run-hook.sh"]
+             "hooks/git-identity-guard.py", "hooks/shell-shape-guard.py", "hooks/run-hook.sh"]
     paths = ["docs/ai-forward-pack/" + name for name in names] + sorted(SHIPPED.values())
     for name in paths:
         data = (repo / name).read_bytes().replace(b"\r\n", b"\n") if (repo / name).is_file() else b"absent"
@@ -832,6 +838,9 @@ def cmd_trust(args):
                                          encoding="utf-8", newline="\n")
             if not (folder / ".git").exists():
                 _git(folder, "init", "-q")
+        if host == "codex":                     # its hooks are approved one by one, so they must be there to approve
+            (root / host / "setup").mkdir(exist_ok=True)
+            build(host, repo_root(), root, root / host / "setup")
         print("{:<8} {}\n         {}\n         {}".format(host, TRUST_HOWTO[host], root / host / "reach",
                                                           root / host / "tools"))
     print("\nOnly you can grant trust; this script never passes a trust-bypass flag.")

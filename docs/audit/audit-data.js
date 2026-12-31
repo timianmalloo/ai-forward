@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2026-12-31T02:55:46Z",
+  "generated": "2026-12-31T10:24:30Z",
   "audit": [
     {
       "actor": null,
@@ -14028,6 +14028,61 @@ window.AUDIT_DATA = {
       "goal": "Repair the Copilot and Antigravity guards, fit AGENTS.md under 22,000 bytes, build proof steps S1 to S3, commit and push.",
       "done_when": "HE-02 to HE-05 and HE-09 pass live on both hosts, the size gate fails one byte over, every claim's standing is computed, all gates pass, and the change is on main.",
       "tier": "T2"
+    },
+    {
+      "id": "al-01MB5QMV3PQ2WXF4XN4EZRA0ZT",
+      "shortname": "apply-decisions",
+      "datetime": "2026-12-31T09:42:07Z",
+      "session": "dream-job",
+      "prompt": "dream.py apply-decisions",
+      "summary": "Applied 18 general + 0 repo-local (skipped 0, rejected 0) from drm-0011",
+      "kind": "script",
+      "skill": "dream",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "learnings/fleet-classes.jsonl"
+      ],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01MB5QMVC273KQ6T42D5KA7893",
+      "shortname": "apply-decisions",
+      "datetime": "2026-12-31T09:42:08Z",
+      "session": "dream-job",
+      "prompt": "dream.py apply-decisions",
+      "summary": "Applied 0 general + 0 repo-local (skipped 18, rejected 0) from drm-0011",
+      "kind": "script",
+      "skill": "dream",
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "learnings/fleet-classes.jsonl"
+      ],
+      "tags": [],
+      "outcome": "success"
+    },
+    {
+      "id": "al-01MB5T2DFWD4C1BZZW6MCGF8J1",
+      "shortname": "double-grant-and-dream-0011-controls",
+      "datetime": "2026-12-31T10:24:29Z",
+      "session": "claude-rev124",
+      "prompt": "1: yes\n2: yes\n3: not yet I will update it when we are not so busy in that proj\n4: will do while you do the other pieces\n\naccept all the proposals from the dream session and apply them\n\ni did the trust steps you asked for above",
+      "summary": "Revision 123: coord claim reads the record again after it appends, so a race never grants one path twice. Revision 124: all 18 drm-0011 proposals promoted and the missing controls built (shell-shape guard, refusal-not-honoured rows, register miner, review fence, written rules). An independent review blocked the first version; one path now has one spelling, and an --except must cover the whole claim. Trusted folders exposed Grok's unmatched `write` tool, now fixed. Not built: the CFD citation checker (p5), the `enforced` wording gate (p1, plan P1-2), an answer to CO-S0 adoption (p13), an identity guard on Codex.",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "docs/proof/claims.jsonl",
+        "learnings/drm-0011-decisions.json"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "goal": "No two sessions hold one lease; every approved drm-0011 control exists; every harness is measured live.",
+      "done_when": "Explorer and race tests pass, claims gate is green, live receipts are current, merged to main.",
+      "tier": "T1"
     }
   ],
   "changes": [
@@ -15832,6 +15887,29 @@ window.AUDIT_DATA = {
         "pushed": true,
         "commits": []
       }
+    },
+    {
+      "id": "cl-01MB5T2EFTYKRD5HGNFRP68CTM",
+      "datetime": "2026-12-31T10:24:30Z",
+      "session": "claude-rev124",
+      "kind": "design",
+      "skill": null,
+      "title": "A claim is settled after it is written; drm-0011 controls",
+      "prompt": null,
+      "summary": "Revision 123: coord claim reads the record again after it appends, so a race never grants one path twice. Revision 124: all 18 drm-0011 proposals promoted and the missing controls built (shell-shape guard, refusal-not-honoured rows, register miner, review fence, written rules). An independent review blocked the first version; one path now has one spelling, and an --except must cover the whole claim. Trusted folders exposed Grok's unmatched `write` tool, now fixed. Not built: the CFD citation checker (p5), the `enforced` wording gate (p1, plan P1-2), an answer to CO-S0 adoption (p13), an identity guard on Codex.",
+      "rationale": "Re-read and withdraw was chosen over a file lock: the explorer can run the real function in every order, and nothing has to be cleaned up after a crash. The cost is that both sessions may withdraw; 0 of 100 measured races did.",
+      "artifacts": [],
+      "tags": [],
+      "git": {
+        "before": "043ddb7",
+        "after": "efd177498bc4b7d7024b59dd7fe47e2c0986018b",
+        "branch": "fix/double-grant",
+        "pushed": null,
+        "commits": [
+          "efd1774 fix(pack): revision 123 - two sessions are never both granted one lease"
+        ]
+      },
+      "audit_ref": "al-01MB5T2DFWD4C1BZZW6MCGF8J1"
     }
   ],
   "messages": [

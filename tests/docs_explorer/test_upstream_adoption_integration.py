@@ -20,10 +20,44 @@ ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM_MAIN_SHA = '0900e784594a2ce27d5110ca5b24ad170e5dbf7e'
 
 
+def recovered_revision_123_install(raw=None):
+    """Reverse only the revision124 metadata/archive and its two table cells, with immutable byte oracles."""
+    if raw is None:
+        raw = (ROOT / 'pack/adapters/INSTALL.md').read_bytes()
+    prefix, frontmatter, body = raw.split(b'---\n', 2)
+    blocks = re.findall(rb'<details>\n<summary>.*?\n</details>', body, re.S)
+    if not blocks or 'Revision 123 — 31 December 2026'.encode('utf-8') not in blocks[0]:
+        raise AssertionError('The complete revision123 archive must precede all older history')
+    archive = blocks[0]
+    rows = archive.split(b'```yaml\nchanges:\n', 1)[1].split(b'\n```', 1)[0]
+    if (len(rows), hashlib.sha256(rows).hexdigest()) != (
+            953, 'd7728a89bb01d8baee4a6a497550ea5230e5ec4a63e19e39aa476ef8e52d109c'):
+        raise AssertionError('The recovered revision123 delta is not byte-exact')
+    if body.count(archive + b'\n\n') != 1:
+        raise AssertionError('The revision123 archive must occur exactly once')
+    body = body.replace(archive + b'\n\n', b'', 1)
+    for now, then in ((b" + `shell-shape-guard.py` (CT27's)", b''),
+                      (b'(`git-identity-guard.py` included since revision 122)',
+                       '(`git-identity-guard.py` NOT wired — its PreToolUse deny contract is unverified for agy; '
+                       'PK-07 stays prose-only there)'.encode('utf-8'))):
+        body = body.replace(now, then, 1)
+    if (len(body), hashlib.sha256(body).hexdigest()) != (
+            313208, 'eb5010f29c276e024da6dc2afbc84308f06263b8d592c8aeea29fcf6c0965dfd'):
+        raise AssertionError('Reversal must recover every revision123 body/history byte')
+    prior_frontmatter = frontmatter.split(b'changes:\n', 1)[0] + b'changes:\n' + rows + b'\n'
+    for now, then in ((b'revision: 124\n', b'revision: 123\n'), (b"'2026.12.31.2'", b"'2026.12.31.1'")):
+        prior_frontmatter = prior_frontmatter.replace(now, then, 1)
+    recovered = b'---\n'.join((prefix, prior_frontmatter, body))
+    if (len(recovered), hashlib.sha256(recovered).hexdigest()) != (
+            315038, 'bc58691ce9dbd7a0b897bf5e4613b03ff1359e630d0919af31b37f49f806d213'):
+        raise AssertionError('Reversal must recover the complete revision123 source, not a projection')
+    return recovered
+
+
 def recovered_revision_122_install(raw=None):
     """Reverse only the revision123 metadata/archive, with immutable byte oracles (published 122 at 043ddb7)."""
     if raw is None:
-        raw = (ROOT / 'pack/adapters/INSTALL.md').read_bytes()
+        raw = recovered_revision_123_install()
     prefix, frontmatter, body = raw.split(b'---\n', 2)
     blocks = re.findall(rb'<details>\n<summary>.*?\n</details>', body, re.S)
     if not blocks or 'Revision 122 — 30 December 2026'.encode('utf-8') not in blocks[0]:

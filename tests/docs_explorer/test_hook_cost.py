@@ -40,34 +40,34 @@ def launcher_for(host, event):
     return LAUNCHER
 
 
-PACK_HOOKS = ("reread-guard.py", "mail-doorbell.py", "heartbeat.py", "git-identity-guard.py",
+PACK_HOOKS = ("reread-guard.py", "mail-doorbell.py", "heartbeat.py", "git-identity-guard.py", "shell-shape-guard.py",
               "owner-review-gate.py", "session-start.py", "dispatch.py")
 
 # What each surface ran per event before the dispatcher (revision 100's configs). The dispatcher
 # must run exactly these, in this order: a hook dropped here is a control silently lost.
 ROUTES_BEFORE = {
     "claude": {
-        "PreToolUse": ["reread-guard.py", "mail-doorbell.py", "git-identity-guard.py"],
+        "PreToolUse": ["reread-guard.py", "mail-doorbell.py", "git-identity-guard.py", "shell-shape-guard.py"],
         "UserPromptSubmit": ["reread-guard.py", "mail-doorbell.py"],
         "SessionStart": ["session-start.py"], "SubagentStart": ["session-start.py"],
         "PostToolUse": ["heartbeat.py"],
         "Stop": ["heartbeat.py", "owner-review-gate.py"], "SubagentStop": ["owner-review-gate.py"],
     },
     "grok": {
-        "PreToolUse": ["reread-guard.py", "mail-doorbell.py", "heartbeat.py", "git-identity-guard.py"],
+        "PreToolUse": ["reread-guard.py", "mail-doorbell.py", "heartbeat.py", "git-identity-guard.py", "shell-shape-guard.py"],
         "UserPromptSubmit": ["reread-guard.py", "mail-doorbell.py"],
         "SessionStart": ["session-start.py"], "SubagentStart": ["session-start.py"],
         "Stop": ["owner-review-gate.py"],
     },
     "copilot": {
         "sessionStart": ["session-start.py"], "subagentStart": ["session-start.py"],
-        "preToolUse": ["reread-guard.py", "mail-doorbell.py", "git-identity-guard.py"],
+        "preToolUse": ["reread-guard.py", "mail-doorbell.py", "git-identity-guard.py", "shell-shape-guard.py"],
         "postToolUse": ["heartbeat.py"], "userPromptSubmitted": ["reread-guard.py"],
         "agentStop": ["mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"],
         "subagentStop": ["mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"],
     },
     "agy": {
-        "PreToolUse": ["reread-guard.py", "git-identity-guard.py"],  # identity guard added in revision 122
+        "PreToolUse": ["reread-guard.py", "git-identity-guard.py", "shell-shape-guard.py"],  # identity guard added in revision 122
         "PreInvocation": ["session-start.py", "mail-doorbell.py"],
         "PostToolUse": ["heartbeat.py"], "Stop": ["heartbeat.py", "owner-review-gate.py"],
     },
@@ -219,6 +219,8 @@ class Migration(unittest.TestCase):
         old = {"hooks": {}}
         for event, hooks in ROUTES_BEFORE["claude"].items():
             for hook in hooks:
+                if hook == "shell-shape-guard.py":
+                    continue                # revision 124: it never shipped as a command of its own
                 args = " --event " + event if hook in ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py") else ""
                 old["hooks"].setdefault(event, []).append(
                     {"hooks": [{"type": "command", "command": LAUNCHER + hook + " --host claude" + args, "timeout": 10}]})

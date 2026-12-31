@@ -14,6 +14,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -383,6 +384,110 @@ class ClaimRaceTests(CoordTestCase):
         code, text = self.claim_cli("a", rival=tear)
         self.assertEqual(4, code)
         self.assertNotIn("granted", text)
+
+    def test_a_withdrawal_after_an_unreadable_record_is_told(self):
+        self.assertEqual(0, self.claim_cli("a")[0])
+        code, text = self.claim_cli("a", rival=lambda: (self.root / "log" / "b.jsonl").write_bytes(b"\xff\xfe[\n"))
+        self.assertEqual(4, code)
+        self.assertIn("your claim was withdrawn", text)
+
+    def test_a_row_that_is_not_an_object_is_not_checked_and_no_crash(self):
+        (self.root / "log" / "b.jsonl").write_text("[]\n", encoding="utf-8", newline="\n")
+        code, text = self.claim_cli("a")
+        self.assertEqual(4, code)
+        self.assertIn("NOT CHECKED", text)
+
+    def test_two_spellings_of_one_path_are_one_lease(self):
+        """The reviewer's sequential double grants: no race needed."""
+        absolute = str(self.repo.resolve() / "src" / "x.py")
+        for held, asked in (("src/x.py", "./src/x.py"), ("src/x.py", "src//x.py"), ("src/x.py", "docs/../src/x.py"),
+                            ("src/", "src/x.py"), ("src/**", absolute), (absolute, "src/x.py"), (".", "src/x.py")):
+            with self.subTest(held=held, asked=asked):
+                self.assertEqual(0, self.claim_cli("a", path=held)[0])
+                self.assertEqual(3, self.claim_cli("b", path=asked)[0])
+                self.assertEqual(["a"], self.live())
+                with mock.patch.dict(os.environ, {"AGENT_SESSION": "a", "COORD_ROOT": str(self.root)}):
+                    cwd = os.getcwd()
+                    os.chdir(self.repo)
+                    try:
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            self.assertEqual(0, self.m.main(["release", "--path", held]))
+                    finally:
+                        os.chdir(cwd)
+                self.assertEqual([], self.live())
+
+    def test_a_claim_typed_in_a_subfolder_names_the_same_path(self):
+        (self.repo / "sub").mkdir()
+        top, self.repo = self.repo, self.repo / "sub"
+        self.assertEqual(0, self.claim_cli("a")[0])
+        self.repo = top
+        self.assertEqual(3, self.claim_cli("b")[0])
+
+    def test_a_path_outside_the_checkout_gets_no_lease(self):
+        for path in ("../other/x.py", str(self.repo.resolve().parent / "elsewhere.py"), "src/../../x"):
+            with self.subTest(path=path), contextlib.redirect_stderr(io.StringIO()) as said:
+                self.assertEqual(2, self.claim_cli("a", path=path)[0])
+                self.assertIn("COORD-CLAIM-OUTSIDE", said.getvalue())
+
+    def test_every_pair_of_small_patterns_that_shares_a_file_is_refused(self):
+        """Exhaustive in a small world. What a pattern names is worked out here, not by the code under test."""
+        files = [a + b for a in ("a", "b", "a/a", "a/b", "b/a", "a/a/b", "a/ab/b") for b in ("", ".py")]
+
+        def names(pattern):
+            rx = "".join({"*": ".*", "?": "."}.get(ch, re.escape(ch)) for ch in pattern.replace("**", "*"))
+            return {f for f in files if re.fullmatch(rx, f) or re.match(rx + "/", f)}
+        patterns = ["a", "b", "a/a", "a/b.py", "a/**", "a/*", "*", "*.py", "a/*.py", "?", "a/?.py", "*/b", "a*", "a/a/b", "a/*b", "a/ab", "a/ab/*"]
+        pairs = 0
+        for held in patterns:
+            for carve in [None] + patterns:
+                mine = names(held) - (names(carve) if carve else set())
+                lease = {"path": held, "except": [carve] if carve else []}
+                for asked in patterns:
+                    if mine & names(asked):
+                        pairs += 1
+                        self.assertTrue(self.m.lease_covers(lease, asked), (held, carve, asked, mine & names(asked)))
+        self.assertGreater(pairs, 700)
+
+    def test_a_folder_exception_frees_the_files_under_it(self):
+        """The reviewer's second double grant: the exception named the folder, and both held its files."""
+        lease = {"path": "src/**", "except": ["src/*_tests"]}
+        self.assertFalse(self.m.lease_covers(lease, "src/foo_tests"))
+        self.assertFalse(self.m.lease_covers(lease, "src/foo_tests/t.py"))
+        self.assertTrue(self.m.lease_covers(lease, "src/foo/t.py"))
+        if os.name == "nt" or sys.platform == "darwin":
+            self.assertFalse(self.m.lease_covers({"path": "src/**", "except": ["src/Readme.md"]}, "src/README.md"))
+
+    def test_a_claim_may_leave_out_what_a_peer_already_holds(self):
+        self.claim("b", "src/a.py")
+        now = time.time()
+        for path, excepts, want in (("src/**", ["src/a.py"], "allow"), ("src/**", ["src/b.py"], "deny"),
+                                    ("src/**", [], "deny"), ("src/a.py", [], "deny")):
+            with self.subTest(path=path, excepts=excepts):
+                self.assertEqual(want, self.m.check(self.root, path, "a", now, excepts=excepts)["decision"])
+        event = self.m.append_event(self.root, self.m.make_event("claim", "a", "a", "W", "src/**", now, excepts=["src/a.py"]))
+        self.assertEqual("allow", self.m.settle_claim(self.root, event)["decision"])
+        self.assertEqual("deny", self.check("src/a.py", "a")["decision"], "the peer's file is still the peer's")
+
+    def test_release_says_when_nothing_was_released(self):
+        self.assertEqual(0, self.claim_cli("a", path="src")[0])
+        env = {"AGENT_SESSION": "a", "COORD_ROOT": str(self.root)}
+        cwd = os.getcwd()
+        os.chdir(self.repo)
+        try:
+            for path, words in (("src/**", "nothing was released; you hold: src"), ("src/", "released src"), ("src", "no lease")):
+                said = io.StringIO()
+                with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(said):
+                    self.m.main(["release", "--path", path])
+                self.assertIn(words, said.getvalue())
+        finally:
+            os.chdir(cwd)
+
+    def test_a_named_exception_is_still_free(self):
+        lease = {"path": "src/**", "except": ["src/a.py", "src/gen"]}
+        for path, covered in (("src/a.py", False), ("src/gen/b.py", False), ("src/gen/*", False), ("src/b.py", True),
+                              ("src/*", True), ("src/**", True), ("src", True)):
+            with self.subTest(path=path):
+                self.assertIs(covered, self.m.lease_covers(lease, path))
 
     def test_real_processes_never_both_get_the_lease(self):
         env = dict(os.environ)

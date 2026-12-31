@@ -64,6 +64,12 @@ Python 3.8+, stdlib only. Subcommands:
 | `--summary` | what was mitigated |
 | `--test` | a verifying test id (repeatable; required for red-green) |
 
+## Types
+
+### `UnreadRegister`
+
+The register has content and no entry was recognised (class PACK-P recurrence, drm-0011 p4).
+
 ## Functions
 
 ### `find_root(start)`
@@ -100,7 +106,14 @@ rejected by the caller, so the CI6 guard is unchanged; only the crash is gone.
 
 ### `parse_defect_classes(path)`
 
-Very small parser for docs/lessons/defect-classes.md: one entry per '### <ID> - <shape>'.
+One entry per class id, in the grammars the registers in use hold: `### ID - shape`, a table row
+`| **ID** | shape | ...` or `| ID · shape | ...`, `## ID · ...` with or without a date, and a bold lead
+`**ID · ...**`. A repeated id (a recurrence) adds nothing. Raises when a register with content yields
+no entry, or fewer than the entry-like lines it could not read: 0 read is not 0 classes.
+
+### `unread_entries(text, known)`
+
+Lines that open like an entry (a heading, a row, a list item or a bold lead with an id first) whose id was not read.
 
 ### `grep_markers(root)`
 
@@ -156,5 +169,5 @@ docs/profiles/<sp-id>/profile.json in the window - session-profile.py output (da
 
 ## Coverage
 
-- Public functions: **21** · documented: **4** (**19%**)
+- Public functions: **22** · documented: **5** (**23%**)
 - Undocumented (recorded, not invented): `find_root`, `now_iso`, `read_jsonl`, `append_jsonl`, `scrub`, `is_tainted`, `load_corpus`, `score`, `build_proposals`, `dream_id`, `render_data_js`, `render_html`, `append_diary`, `cmd_run`, `cmd_capture_mitigation`, `cmd_apply_decisions`, `cmd_list`

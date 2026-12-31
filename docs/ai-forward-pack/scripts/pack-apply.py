@@ -159,14 +159,18 @@ def _refresh_legacy_ownership(value):
     elif isinstance(value, list):
         for item in value:
             _refresh_legacy_ownership(item)
-        _refresh_agy_matcher(value, launcher + "../scripts/coord-core.py hook --host agy")
+        agy = "write_to_file|replace_file_content|multi_replace_file_content"
+        _refresh_matcher(value, launcher + "../scripts/coord-core.py hook --host agy", agy, "edit_file|write_file|" + agy)
+        grok = "Write|Edit|MultiEdit|NotebookEdit|{}write_file|edit_file|search_replace"
+        _refresh_matcher(value, launcher + "--caller-cwd ../scripts/coord-core.py hook --host grok",
+                         grok.format(""), grok.format("write|"))
 
 
-def _refresh_agy_matcher(entries, command):
-    """HOST-V: the matcher revisions up to 121 emitted names no tool Antigravity 1.6.5 has.
+def _refresh_matcher(entries, command, old, new):
+    """HOST-V: a matcher we emitted misses a write tool the host has now (Antigravity up to revision 121,
+    Grok's `write` up to 123).
 
     Only our handler moves. A handler somebody added to the same entry keeps the matcher it had."""
-    old = "write_to_file|replace_file_content|multi_replace_file_content"
     for entry in list(entries):
         if not isinstance(entry, dict) or entry.get("matcher") != old or not isinstance(entry.get("hooks"), list):
             continue
@@ -177,7 +181,7 @@ def _refresh_agy_matcher(entries, command):
             entry = dict(entry, hooks=ours)
             entries.append(entry)
         if ours:
-            entry["matcher"] = "edit_file|write_file|" + old
+            entry["matcher"] = new
 
 
 def merge_hook_ownership(current_text):
@@ -786,7 +790,7 @@ class Applier(object):
             self.place("bundle", f, os.path.join(dp, f), read(os.path.join(self.pack, f)))
         hooks = os.path.join(self.pack, "adapters", "hooks")
         for f in ("dispatch.py", "reread-guard.py", "session-start.py", "mail-doorbell.py", "heartbeat.py", "coord_identity.py",
-                  "owner-review-gate.py", "git-identity-guard.py", "run-hook.sh", "copilot.ai-forward-hooks.json",
+                  "owner-review-gate.py", "git-identity-guard.py", "shell-shape-guard.py", "run-hook.sh", "copilot.ai-forward-hooks.json",
                   "README.md"):
             self.place("hooks", "adapters/hooks/" + f, os.path.join(dp, "hooks", f), read(os.path.join(hooks, f)))
         self.place("hooks", "adapters/hooks/copilot.ai-forward-hooks.json",

@@ -783,7 +783,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "d926b94415c23618d47ce810dfd51ec332ec6af6d940ea380c9a27ef1acb8cf4"
+      "sourceSha256": "60b157cc153d70368db7e7971a1f71aca13eb8f08eb391cb8b2634bb753710ec"
     },
     {
       "id": "api-context-budget",
@@ -858,7 +858,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "04ec9ec1191af925532f1336f6ff43a2f4133813c4eea66e4f35cadd45450827"
+      "sourceSha256": "6fb2f00808ab91558f7674d509bd8f2673b9b79b235bfb101fdcf421bf496564"
     },
     {
       "id": "api-coord-decide",
@@ -1158,7 +1158,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "0f79801787adb76a46940fb133c6848cc27f0baee04351fbfecc321cedfa0ea7"
+      "sourceSha256": "3b1e1937f0e2a07e4b9e40d115be4817eef5161063b324e327e99a7446195306"
     },
     {
       "id": "api-foundation-check",
@@ -1245,7 +1245,7 @@ window.DOCS_INDEX = {
       "phase": "",
       "reviewBy": "2027-03-03",
       "reviewSuggested": [],
-      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 665 public functions across 48 modules, 47% carrying a docstring.",
+      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 670 public functions across 48 modules, 47% carrying a docstring.",
       "tags": [
         "api",
         "scripts",
@@ -1259,7 +1259,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "8b74ee5ad1d4564d45a0334a576a9464ee8ea649bcb5f1a8f86e303cdd2af04b"
+      "sourceSha256": "cbe60f089fda8cdbf59eeebdfa72ddbda142baa0bbbf371a4a9a03b2b84a2b28"
     },
     {
       "id": "api-marker-lint",
@@ -3942,7 +3942,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "c8328f8deae8be1956084d434a21a176785dedc9eedb43a26d47726903f4adba"
+      "sourceSha256": "1d5ae07dd9679b83afbed1bb2884d7f5378b2d43d827f02172d2c9fc96c7570c"
     },
     {
       "id": "design-coord-enforcement-phase2",
@@ -5135,7 +5135,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "e271f71ac67ae4327da9a1e963b2b7ec6494ebba4db649e0d18795a7cbf325fa"
+      "sourceSha256": "258b3eabc7fecdcf84c6a66c6a50ab0cb18f00138b65adf11b26c620a60286ea"
     },
     {
       "id": "docs-index",
@@ -10576,7 +10576,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "7eb481186da7dc78d6a08f88dc2d1153bc86461411de61c1dc2c4023ca589a0d"
+      "sourceSha256": "b8fcb688561451428f21c51d8373255cb5b21b61a3aede1679711cbca2e39dbc"
     },
     {
       "id": "plan-native-coordination-repair",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "87def76869e8a5a5089080d6bd96537a88af552f70d6e64ec32cbca3bbc612fa"
+  "graphSha256": "a4a6dbcda42d22619b50033e7617691594b3ec4ccf966698935912351d5f0871"
 };

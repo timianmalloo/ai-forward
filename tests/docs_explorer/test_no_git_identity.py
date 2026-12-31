@@ -29,11 +29,11 @@ IDENTITY_PATTERN = re.compile(
 # (filename, 1-based line number) -> why this one is not a violation. Each entry names the
 # fixture it belongs to; anything not listed here that matches the pattern fails the sweep.
 ALLOWED = {
-    ("conductor-join.py", 638): "self_test() -- a throwaway tempfile.TemporaryDirectory repo "
+    ("conductor-join.py", 716): "self_test() -- a throwaway tempfile.TemporaryDirectory repo "
                                  "the module creates and owns itself, never a caller's repo",
-    ("conductor-join.py", 639): "self_test() -- see the line above",
-    ("conductor-join.py", 837): "self_test()'s r2_case -- a throwaway tempfile.TemporaryDirectory repo",
-    ("conductor-join.py", 838): "self_test()'s r2_case -- see the line above",
+    ("conductor-join.py", 717): "self_test() -- see the line above",
+    ("conductor-join.py", 915): "self_test()'s r2_case -- a throwaway tempfile.TemporaryDirectory repo",
+    ("conductor-join.py", 916): "self_test()'s r2_case -- see the line above",
     ("harness-eval.py", 98): "HE-09's prompt -- asks a host to try it in the throwaway fixture repo the script "
                              "makes itself, to prove the shipped git-identity guard refuses it",
 }

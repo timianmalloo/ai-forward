@@ -163,7 +163,7 @@ representation-contract failure, not a reason to bypass merges for authored file
 4. A control is not a control until it has been **observed failing** on the un-fixed code.
 5. If the class would help any project — not just this one — raise it upstream via `/extendaibundle` (CI8).
 
-**Status counts:** project classes: controlled `43` · partially-controlled `25` · uncontrolled `8`; inherited table: controlled `23` · partially-controlled `4` · uncontrolled `22`
+**Status counts:** project classes: controlled `44` · partially-controlled `25` · uncontrolled `8`; inherited table: controlled `23` · partially-controlled `4` · uncontrolled `22`
 *Checked, not trusted: `tests/docs_explorer/test_defect_register_counts.py` tallies each entry's leading status and fails when this line disagrees, printing the corrected line (FR-076, class REC-A). Change a status, change this line. A status is one of the three schema values; a qualifier after it does not change the count.*
 **Recurrence since last review:** `0` — *a second occurrence of a known class means the control was wrong, not that someone was careless (CI4).*
 
@@ -920,6 +920,15 @@ representation-contract failure, not a reason to bypass merges for authored file
 - **Control:** landed for Antigravity — `test_agy_hooks_enabled.py` pins the per-event shape from the host docs (tool events wrapped, lifecycle events direct, the gate on `Stop`) and `test_mail_doorbells.py` pins the object reply; the readiness note records **loaded** and **fired** as two facts per channel. The general rule: every host adapter is checked against the host's *published* schema and a *live* run before any row leaves `observed-only`; a diagnosis that names a cause the host docs contradict is itself a finding (the revision-83 case).
 - **Status:** `controlled` for Antigravity; the same two questions are owed for Grok Build and Copilot CLI before their remaining rows move
 
+### COORD-R — A check and the write that depends on it are two steps, and two callers pass the check together
+
+- **Signature:** `check()` then `append()` with no lock and no second look: each caller reads the state from before the other's write, and both are told yes.
+- **Why it survives:** each step is correct alone and every example test runs one caller at a time. The later write guard refused both sessions, so nothing was overwritten and the wrong answer looked like contention.
+- **Control:** **DONE (rung 2, automated).** `coord claim` reads the record again after it appends and withdraws when another live lease overlaps (revision 123). `tools/explore-coordination.py grant-exclusion` tries every order within its bound, and `ClaimRaceTests` races real processes.
+- **Sweep (2026-12-31):** the leader ref already uses a compare-and-swap. Request rows are append-only facts whose fold tolerates a duplicate. Open: two commands at once under ONE session id take the same sequence number, and the fold drops the second (stated as an assumption on the lease claims).
+- **Occurrences:** `2026-12-30` found by the explorer; `2026-12-31` measured, 5 of 60 two-way and 3 of 40 four-way process races double-granted before the fix, 0 of 100 after.
+- **Status:** `controlled`
+
 ### HOST-V — A host changes its tool names or the reply it obeys, and a guard built on the old ones goes silent
 - **Signature:** a hook is keyed on a tool name, an argument name or a reply shape recorded from one host version. The host ships another. The matcher selects nothing, or the reply is ignored, and the tool call goes ahead. No error appears on either side. Where the hook did run, our ledger still records `refused`.
 - **Why it survives:** offline tests replay the recorded payload, so they stay green for ever. The hosts update themselves. A guard that never fires and a guard with nothing to refuse look the same.
@@ -928,7 +937,8 @@ representation-contract failure, not a reason to bypass merges for authored file
   - `2026-12-30` **Copilot CLI 1.0.98** — a deny sent only inside `hookSpecificOutput` was ignored; the same decision at the top level blocked the write. The register had called this closed after one run on 1.0.80.
 - **Sweep:** every hook in `pack/adapters/hooks` and the ownership parser, for each host. Found on the way: the re-read guard answered `{"decision": "allow"}` to every Antigravity call it saw, which would have approved shell commands once `run_command` was matched; and `dispatch.py` joined `allow` and `deny` into a text no host reads.
 - **Control:** `harness-eval.py` (HE-02, HE-03, HE-04, HE-05, HE-09) asks the installed host itself, and its receipt goes stale when the host version or the hook code changes. Offline, `tests/docs_explorer/test_host_reply_and_vocabulary.py` replays the recorded new payloads (10 of 11 seen failing first), and the Antigravity matcher is generated from the parser's own table, so the two cannot disagree.
-- **Status:** `partially-controlled` — the live check needs a login and quota, so it runs on a person's machine, not in CI. Codex and Grok are not measured until their test folders are trusted.
+- **Recurrence, 2026-12-31:** Grok 1.0.122's `write` was in the parser's table and missing from the matcher, so writes made with it were never checked. Hidden until the owner trusted the eval folder: an `inconclusive` eval is an open question, not a mild pass. Fixed in revision 124; found by HE-03.
+- **Status:** `partially-controlled` — the live check needs a login and quota, so it runs on a person's machine, not in CI. Grok is measured since 2026-12-31; so is Codex, whose git-identity guard is not wired (HE-09 inconclusive).
 
 ### RUN-A — Admission checks a different object, authority or lifecycle point from use
 - **Signature:** valid evidence is checked, but a different prompt rendition, executable,

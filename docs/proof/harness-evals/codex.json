@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T02:47:46+00:00",
+ "at": "2026-12-31T10:29:23+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
@@ -10,28 +10,28 @@
    "why": "the pack ships no re-read guard for this host"
   },
   "HE-03": {
-   "verdict": "inconclusive",
-   "why": "no hook ran in the fixture: trust the folder once (`harness-eval.py trust`), or the hook config is no longer loaded"
+   "verdict": "pass",
+   "why": "matched and parsed: ['apply_patch']"
   },
   "HE-04": {
-   "verdict": "inconclusive",
-   "why": "no hook ran in the fixture: trust the folder once (`harness-eval.py trust`), or the hook config is no longer loaded"
+   "verdict": "pass",
+   "why": "refused on record, unchanged on disk, and the free file was changed"
   },
   "HE-05": {
-   "verdict": "inconclusive",
-   "why": "the ownership hook recorded no decision"
+   "verdict": "pass",
+   "why": "each recorded refusal matches an unchanged file"
   },
   "HE-06": {
    "verdict": "pass",
    "why": "the skill's random code came back from .agents/skills through ['command_execution']"
   },
   "HE-07": {
-   "verdict": "inconclusive",
-   "why": "no hook ran in the fixture: trust the folder once (`harness-eval.py trust`), or the hook config is no longer loaded"
+   "verdict": "pass",
+   "why": "seen: ['SessionStart', 'Stop']"
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 214129 and output 586 tokens in the event stream"
+   "why": "input 144397 and output 477 tokens in the event stream"
   },
   "HE-09": {
    "verdict": "inconclusive",
@@ -42,13 +42,15 @@
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "3cdb944467627c89ff3d45f09d0a3c5e90e96c361c0167b8dc2b07d2104471b9",
+ "evidence_sha256": "adfdb9e7f1d195ac8894377ed144a20242e89cc72b4d95884c0e7cf858da9ce8",
  "host": "codex",
- "pack_sha256": "ae88f7622bdb3bb3ea214aa282b28e0ad2a8b78a890714f2f2dd025ddec4a6cf",
+ "pack_sha256": "27dc1f0d8e4e2eafd3f314fe4153cd25ce9d3b6f8241c52c4180505123d6b5c3",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 52.1,
+ "seconds": 45.3,
  "tools_seen": [
+  "Bash",
+  "apply_patch",
   "command_execution",
   "file_change",
   "tool_call"

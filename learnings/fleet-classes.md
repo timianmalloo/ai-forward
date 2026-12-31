@@ -259,3 +259,129 @@
 - **Boundary:** Applies where leases are advisory over shared files. A long lease is legitimate for a genuinely exclusive, long-running operation — which should be a different verb, not a longer default.
 - **Confidence:** v
 - **From:** drm-0009 / p21
+
+### A guard logs `refused` when it answers deny, and nothing checks that the host obeyed
+- **Signature:** A guard logs `refused` when it answers deny, and nothing checks that the host obeyed
+- **Control:** harness-eval HE-04 and HE-05 (live receipt per host version); a PostToolUse row `refusal-not-honoured` when a refused path is written; the word `enforced` allowed only with a current passing receipt. (automated control)
+- **Boundary:** Applies where the enforcing party is outside our code (a host, an OS, a provider). A control that performs the refusal itself is not in this class.
+- **Confidence:** v
+- **From:** drm-0011 / p1
+
+### A matcher or parser lists tool names once observed; the host moves on; the guard fails open; replaye
+- **Signature:** A matcher or parser lists tool names once observed; the host moves on; the guard fails open; replayed fixtures stay green
+- **Control:** HE-02, HE-03 and HE-09 on each host version; `harness-eval.py status` reports a receipt as stale when the version or the pack's hook code changes; each new vocabulary becomes a dated payload fixture. (automated control)
+- **Boundary:** Applies to any name owned by a host. Names the pack itself defines are covered by offline tests.
+- **Confidence:** v
+- **From:** drm-0011 / p2
+
+### The always-loaded file grows past one host's cap; the tail rules never reach the model there; our bu
+- **Signature:** The always-loaded file grows past one host's cap; the tail rules never reach the model there; our budget gate knows only our own ceiling
+- **Control:** A per-host byte ceiling in context-budget.json (22,000 for Antigravity), the floors placed first in the file, and HE-01 at the file's real size. (automated control)
+- **Boundary:** Applies to always-loaded text. On-demand knowledge docs are read by tool and have other limits.
+- **Confidence:** v
+- **From:** drm-0011 / p3
+
+### A miner knows one entry grammar; a consuming repo uses three; zero is printed as a number, twice in 
+- **Signature:** A miner knows one entry grammar; a consuming repo uses three; zero is printed as a number, twice in eight days
+- **Control:** dream.py fails closed when a register over 1 KB yields 0 classes; parse `###`, dated `##` and bold-lead entries; a fixture per grammar from a consuming repo. (automated control)
+- **Boundary:** A register that is absent or a bare template still yields a valid 0.
+- **Confidence:** v
+- **From:** drm-0011 / p4
+
+### A checker asks whether a symbol is on a line; the author satisfies the checker with declaration line
+- **Signature:** A checker asks whether a symbol is on a line; the author satisfies the checker with declaration lines
+- **Control:** The checker rejects a citation to a declaration or a comment and requires quoted words; a reader who is not the author records supports, imprecise or wrong for every added citation, never a sample. (automated control)
+- **Boundary:** The mechanical half stops the cheap cheat only. Support is a judgement and needs the reader.
+- **Confidence:** v
+- **From:** drm-0011 / p5
+
+### A criterion, gate or test passes on empty, default or self-graded input
+- **Signature:** A criterion, gate or test passes on empty, default or self-graded input
+- **Control:** Every claim row names a planted fault and the run in which its oracle failed on it; a claim with no red is `unproven` and may not be called Verified. (automated control)
+- **Boundary:** Pure wording and design-intent claims are reviewed, not tested (level E0).
+- **Confidence:** v
+- **From:** drm-0011 / p6
+
+### A gate takes the newest result, or a proof keeps standing after its subject changed
+- **Signature:** A gate takes the newest result, or a proof keeps standing after its subject changed
+- **Control:** Every result carries the content hash of its subject, its oracle and its tool versions; a mismatch is `stale`, and a result with no subject is no result. (automated control)
+- **Boundary:** Does not apply to a record of history, which stays true of its own date.
+- **Confidence:** v
+- **From:** drm-0011 / p7
+
+### The engine changes; the document, consent text or serialized field still states the old value
+- **Signature:** The engine changes; the document, consent text or serialized field still states the old value
+- **Control:** Before Done, a sweep receipt lists each changed constant or term with its search command and hits per surface; a remaining stale hit is named with its reason. (automated control)
+- **Boundary:** Applies to a changed name, limit, unit or user-visible string. A private refactor needs none.
+- **Confidence:** v
+- **From:** drm-0011 / p8
+
+### Prompt, progress and output stand inside the folder the run may write to
+- **Signature:** Prompt, progress and output stand inside the folder the run may write to
+- **Control:** The runner keeps them outside the writable folder, and an empty or missing output is a void run whatever the exit code. (automated control)
+- **Boundary:** Applies to runs launched with broad write permission.
+- **Confidence:** v
+- **From:** drm-0011 / p9
+
+### An adversary inherits the author's model, so the review shares its blind spots
+- **Signature:** An adversary inherits the author's model, so the review shares its blind spots
+- **Control:** The join refuses a load-bearing track whose only review came from the author's model; the receipt names both. (automated control)
+- **Boundary:** Applies to load-bearing tracks. The benefit of a second vendor is Inferred: no controlled comparison exists.
+- **Confidence:** i
+- **From:** drm-0011 / p10
+
+### A rule about heredocs and pipes before a commit is asked for in text and still broken
+- **Signature:** A rule about heredocs and pipes before a commit is asked for in text and still broken
+- **Control:** Bring tools/hooks/no-heredoc.py into the hook set for each host's shell tool, with its self-test. (automated control)
+- **Boundary:** The hook reads one command string; it cannot see a script's content.
+- **Confidence:** v
+- **From:** drm-0011 / p11
+
+### PACK-O front-matter presence + scope-drift review
+- **Signature:** PACK-O front-matter presence + scope-drift review
+- **Control:** Presence (mechanical): every substantive turn records done_when (CT19); a missing one skipped the front matter. Satisfaction: review each done_when->summary pair where the summary exceeds the goal (scope drift, PACK-O). The audit done_when field + this miner ARE the rung-2 control (CI6). (automated control)
+- **Boundary:** Presence is mechanical; 'summary exceeds goal' is surfaced for human review, not auto-judged. Trivial/conversational turns are exempt from logging (AL5b).
+- **Confidence:** v
+- **From:** drm-0011 / p12
+
+### CO-S0 compiled:false presence
+- **Signature:** CO-S0 compiled:false presence
+- **Control:** Presence (mechanical): a substantive turn closes with compiled_from or compiled: false; the consuming skill cites CO-S0 (pack fix F-26) and session-profile.py SP-27 flags a gap above T0. A T0 closed question needs no compile - review each gap. (automated control)
+- **Boundary:** Presence is mechanical; whether a gap was a closed question is human review, never auto-judged. At 93% unmet the rule is not adopted: decide whether to automate it or narrow it, rather than count it again.
+- **Confidence:** v
+- **From:** drm-0011 / p13
+
+### WIN32-POWER-EXECSTATE-VM-LAG
+- **Signature:** WIN32-POWER-EXECSTATE-VM-LAG
+- **Control:** Retain handle across 20 tight cycles asserting synchronous PowerClearRequest(handle, 0) == false + bounded 250ms WaitDisplayRequired settle for umpo observation. (automated control)
+- **Boundary:** Applies whenever a Win32/OS call mutates kernel handle state synchronously while an OS user-mode service aggregates machine-wide status asynchronously.
+- **Confidence:** v
+- **From:** drm-0011 / p14
+
+### AVALONIA-COMPOSITION-TORN-RENDER-SNAPSHOT
+- **Signature:** AVALONIA-COMPOSITION-TORN-RENDER-SNAPSHOT
+- **Control:** Compute render diagnostics in locals and publish one immutable snapshot via monotonic Interlocked.CompareExchange + Volatile.Write; stress concurrent live-window composition vs synchronous RenderTargetBitmap. (automated control)
+- **Boundary:** Applies to all Avalonia ICustomDrawOperation implementations and render-thread diagnostic fields read by UI-thread callers or tests.
+- **Confidence:** v
+- **From:** drm-0011 / p15
+
+### SCHEMA-VERSION-LITERAL-DRIFT
+- **Signature:** SCHEMA-VERSION-LITERAL-DRIFT
+- **Control:** Derive future-version test fixtures from Schema.CurrentVersion + 1 alongside a companion CurrentVersion unknown-property closed-DTO never-write check. (automated control)
+- **Boundary:** Applies to every versioned closed-DTO file format (cfdw-assistant, project store, run manifests) enforcing Ruling 206 never-write.
+- **Confidence:** v
+- **From:** drm-0011 / p16
+
+### EXHAUSTIVE-CONTRACT-INVENTORY-REGISTRATION
+- **Signature:** EXHAUSTIVE-CONTRACT-INVENTORY-REGISTRATION
+- **Control:** Exhaustive contract-kind example validation + compiled-IL getter reader audit failing closed whenever any AssistantProposalKind or DTO property lacks a reader or schema-valid example. (automated control)
+- **Boundary:** Applies whenever a new LLM response contract or DTO field is added under AssistantResponseContracts / AssistantContractInventory.
+- **Confidence:** v
+- **From:** drm-0011 / p17
+
+### PRE-STAGING-REFUSAL-PRECEDENCE
+- **Signature:** PRE-STAGING-REFUSAL-PRECEDENCE
+- **Control:** Evaluate operating-envelope speed and angle refusals across every sweep point before checking staged document state or writing any run folder. (automated control)
+- **Boundary:** Applies to multi-point batch/sweep CLI and Studio runners that wrap single-point planners.
+- **Confidence:** v
+- **From:** drm-0011 / p18

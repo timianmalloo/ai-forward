@@ -243,9 +243,20 @@ Pure fold: events -> live leases. Replaying is idempotent (NFR-R1).
 derive-don't-store (DM7): `expires` is computed here (at + ttl) and never persisted.
 Two stored definitions of one quantity is the defect signature.
 
-### `check(root, path, me, now, covers=…)`
+### `check(root, path, me, now, covers=…, excepts=…)`
 
-**Coverage gap** — no docstring in the source.
+May `me` hold `path`, less the claimant's own `excepts`, now? A peer lease that lies wholly inside an
+exception is no conflict: the claim leaves it to the peer.
+
+### `settle_claim(root, event)`
+
+Read the record again after a claim is appended; withdraw it when another live lease overlaps.
+
+`check` and `append_event` are two steps with no lock between them, so two sessions can both pass the
+check. Each one appends BEFORE it reads again, so at least one of them sees the other. Both may see
+each other and both withdraw: that costs a retry, a double grant costs a merge. Ordering the two by
+`at` would not do, because the earlier claim can be the later append.
+The withdrawal is a release, so it also ends a lease this session already held on the same path.
 
 ### `render(decision)`
 
@@ -262,6 +273,13 @@ Record one enforcement decision. Never folded; read by `tail` and `metrics`.
 
 G14: the verdict is computed BEFORE this is attempted and cannot be changed by it.
 A refusal that cannot be recorded is still a refusal.
+
+### `note_unhonoured_refusals(root, session, agent, files, host=…)`
+
+After a write tool FINISHED: a path whose last verdict is `refused` was written anyway.
+
+The ledger says what this hook answered, not what the host did with it (class HOST-R). The row makes
+the difference visible. It is written once per refusal, because it becomes the path's last verdict.
 
 ### `read_decisions(root)`
 
@@ -559,6 +577,11 @@ The commit-floor sentence is UNCONDITIONAL. It used to sit behind `if edit_bound
 "enforcing"`, which became unreachable the moment both entries said enforcing -- so the
 one sentence that is true in every state printed in none of them. It is not a consolation
 for a weak harness; it is the floor that holds regardless of what the hook does.
+
+### `claim_path(path, repo, cwd)`
+
+The repo-relative spelling of a path a person typed for `claim`, `release` or `check`. A relative path
+is relative to the top of the checkout, from any folder: a lease must not depend on where it was typed.
 
 ### `parse_hook_request(event, repo, host=…, cwd=…)`
 
@@ -916,5 +939,5 @@ it; runtime paths stay in quoted expansions, never eval or interpolated source c
 
 ## Coverage
 
-- Public functions: **101** · documented: **76** (**75%**)
-- Undocumented (recorded, not invented): `make_event`, `check`, `read_decisions`, `request_log_path`, `read_request_events`, `cmd_leader`, `regen_command`, `record_regen_owed`, `regen_owed`, `clear_regen_owed`, `detect_harness`, `cmd_precommit`, `cmd_guard`, `session_contract_path`, `owner_rows_for_path`, `cmd_session_list`, `cmd_collaborate`, `cmd_request`, `cmd_worktree`, `cmd_session`, `cmd_metrics`, `cmd_track`, `cmd_install`, `cmd_staged_markers`, `cmd_doctor`
+- Public functions: **104** · documented: **80** (**77%**)
+- Undocumented (recorded, not invented): `make_event`, `read_decisions`, `request_log_path`, `read_request_events`, `cmd_leader`, `regen_command`, `record_regen_owed`, `regen_owed`, `clear_regen_owed`, `detect_harness`, `cmd_precommit`, `cmd_guard`, `session_contract_path`, `owner_rows_for_path`, `cmd_session_list`, `cmd_collaborate`, `cmd_request`, `cmd_worktree`, `cmd_session`, `cmd_metrics`, `cmd_track`, `cmd_install`, `cmd_staged_markers`, `cmd_doctor`

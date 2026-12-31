@@ -2037,7 +2037,7 @@ window.PORTAL_DATA = {
       "tiers": {
         "always": {
           "docs": 14,
-          "tokens": 51002
+          "tokens": 51126
         },
         "reference": {
           "docs": 2,
@@ -2052,7 +2052,7 @@ window.PORTAL_DATA = {
           "tokens": 25898
         }
       },
-      "corpusTokens": 184212,
+      "corpusTokens": 184336,
       "alwaysPct": 28
     }
   },
@@ -2309,7 +2309,7 @@ window.PORTAL_DATA = {
         "id": "api-index",
         "type": "api",
         "title": "API reference — the deployed script bundle",
-        "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 665 public functions across 48 modules, 47% carrying a docstring."
+        "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 670 public functions across 48 modules, 47% carrying a docstring."
       },
       {
         "id": "api-marker-lint",

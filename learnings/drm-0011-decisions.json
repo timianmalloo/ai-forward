@@ -1,0 +1,114 @@
+{
+  "dream": "drm-0011",
+  "date": "2026-12-30",
+  "decisions": [
+    {
+      "id": "p1",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A guard logs `refused` when it answers deny, and nothing checks that the host obeyed"
+    },
+    {
+      "id": "p2",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A matcher or parser lists tool names once observed; the host moves on; the guard fails open; replayed fixtures stay green"
+    },
+    {
+      "id": "p3",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "The always-loaded file grows past one host's cap; the tail rules never reach the model there; our budget gate knows only our own ceiling"
+    },
+    {
+      "id": "p4",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A miner knows one entry grammar; a consuming repo uses three; zero is printed as a number, twice in eight days"
+    },
+    {
+      "id": "p5",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A checker asks whether a symbol is on a line; the author satisfies the checker with declaration lines"
+    },
+    {
+      "id": "p6",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A criterion, gate or test passes on empty, default or self-graded input"
+    },
+    {
+      "id": "p7",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A gate takes the newest result, or a proof keeps standing after its subject changed"
+    },
+    {
+      "id": "p8",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "The engine changes; the document, consent text or serialized field still states the old value"
+    },
+    {
+      "id": "p9",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "Prompt, progress and output stand inside the folder the run may write to"
+    },
+    {
+      "id": "p10",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "An adversary inherits the author's model, so the review shares its blind spots"
+    },
+    {
+      "id": "p11",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "A rule about heredocs and pipes before a commit is asked for in text and still broken"
+    },
+    {
+      "id": "p12",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "PACK-O front-matter presence + scope-drift review"
+    },
+    {
+      "id": "p13",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "CO-S0 compiled:false presence"
+    },
+    {
+      "id": "p14",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "WIN32-POWER-EXECSTATE-VM-LAG"
+    },
+    {
+      "id": "p15",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "AVALONIA-COMPOSITION-TORN-RENDER-SNAPSHOT"
+    },
+    {
+      "id": "p16",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "SCHEMA-VERSION-LITERAL-DRIFT"
+    },
+    {
+      "id": "p17",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "EXHAUSTIVE-CONTRACT-INVENTORY-REGISTRATION"
+    },
+    {
+      "id": "p18",
+      "decision": "approve",
+      "scope": "general",
+      "sig": "PRE-STAGING-REFUSAL-PRECEDENCE"
+    }
+  ]
+}

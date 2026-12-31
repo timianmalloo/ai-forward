@@ -26,7 +26,7 @@ from test_upstream_adoption_integration import (recovered_revision_108_install, 
                                                recovered_revision_116_install, recovered_revision_117_install,
                                                recovered_revision_118_install, recovered_revision_119_install,
                                                recovered_revision_120_install, recovered_revision_121_install,
-                                               recovered_revision_122_install)
+                                               recovered_revision_122_install, recovered_revision_123_install)
 
 REPO = Path(__file__).resolve().parents[2]
 INSTALL = "pack/adapters/INSTALL.md"
@@ -367,7 +367,7 @@ class Revision123MetadataTests(unittest.TestCase):
     """Revision 123: two sessions are never both told `granted` for one path."""
 
     def test_revision_123_is_the_one_claim_delta(self):
-        raw = (REPO / INSTALL).read_bytes()
+        raw = recovered_revision_123_install()
         frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
         self.assertRegex(frontmatter, r"(?m)^revision: 123$")
         self.assertIn("bundle_version: '2026.12.31.1'", frontmatter)
@@ -377,6 +377,22 @@ class Revision123MetadataTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             recovered_revision_122_install(raw.replace(b"area: host-reply-vocabulary-size-limit-and-claims",
                                                        b"area: host-reply-vocabulary-size-limit-and-claimS", 1))
+
+
+class Revision124MetadataTests(unittest.TestCase):
+    """Revision 124: the controls dream drm-0011 asked for."""
+
+    def test_revision_124_is_the_one_dream_0011_delta(self):
+        raw = (REPO / INSTALL).read_bytes()
+        frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
+        self.assertRegex(frontmatter, r"(?m)^revision: 124$")
+        self.assertIn("bundle_version: '2026.12.31.2'", frontmatter)
+        self.assertEqual(1, frontmatter.count("  - { type: "))
+        self.assertIn("area: dream-0011-controls", frontmatter)
+        self.assertTrue((REPO / "pack/adapters/hooks/shell-shape-guard.py").is_file())
+        self.assertEqual(315038, len(recovered_revision_123_install(raw)))
+        with self.assertRaises(AssertionError):
+            recovered_revision_123_install(raw.replace(b"area: claim-double-grant", b"area: claim-double-granT", 1))
 
 
 if __name__ == "__main__":

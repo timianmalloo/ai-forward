@@ -46,7 +46,7 @@ HOOK_TIMES = os.path.join("ai-forward", "hook-times.jsonl")  # under the checkou
 _EVENT_HOOKS = ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py")
 _PLAN = {
     "claude": {
-        "PreToolUse": ("reread-guard.py", "mail-doorbell.py", "git-identity-guard.py"),
+        "PreToolUse": ("reread-guard.py", "mail-doorbell.py", "git-identity-guard.py", "shell-shape-guard.py"),
         "UserPromptSubmit": ("reread-guard.py", "mail-doorbell.py"),
         "SessionStart": ("session-start.py",),
         "SubagentStart": ("session-start.py",),
@@ -55,7 +55,8 @@ _PLAN = {
         "SubagentStop": ("owner-review-gate.py",),
     },
     "grok": {
-        "PreToolUse": ("reread-guard.py", "mail-doorbell.py", "heartbeat.py", "git-identity-guard.py"),
+        "PreToolUse": ("reread-guard.py", "mail-doorbell.py", "heartbeat.py", "git-identity-guard.py",
+                       "shell-shape-guard.py"),
         "UserPromptSubmit": ("reread-guard.py", "mail-doorbell.py"),
         "SessionStart": ("session-start.py",),
         "SubagentStart": ("session-start.py",),
@@ -64,14 +65,14 @@ _PLAN = {
     "copilot": {
         "sessionStart": ("session-start.py",),
         "subagentStart": ("session-start.py",),
-        "preToolUse": ("reread-guard.py", "mail-doorbell.py", "git-identity-guard.py"),
+        "preToolUse": ("reread-guard.py", "mail-doorbell.py", "git-identity-guard.py", "shell-shape-guard.py"),
         "postToolUse": ("heartbeat.py",),
         "userPromptSubmitted": ("reread-guard.py",),
         "agentStop": ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"),
         "subagentStop": ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"),
     },
     "agy": {
-        "PreToolUse": ("reread-guard.py", "git-identity-guard.py"),
+        "PreToolUse": ("reread-guard.py", "git-identity-guard.py", "shell-shape-guard.py"),
         "PreInvocation": ("session-start.py", "mail-doorbell.py"),
         "PostToolUse": ("heartbeat.py",),
         "Stop": ("heartbeat.py", "owner-review-gate.py"),
