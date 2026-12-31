@@ -192,7 +192,7 @@ window.DOCS_INDEX = {
     "spatialNodes": 500,
     "spatialEdges": 1000,
     "visibleLabels": 150,
-    "surfaces": 100
+    "surfaces": 250
   },
   "artifacts": [
     {
