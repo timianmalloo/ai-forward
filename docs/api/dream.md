@@ -131,6 +131,13 @@ docs/profiles/<sp-id>/profile.json in the window - session-profile.py output (da
 
 **Coverage gap** — no docstring in the source.
 
+### `compile_required(entry)`
+
+CO-S0: large or multi-agent work starts from a compiled prompt; other work may (owner, 2026-12-31).
+
+Tier and fan-out cap are declared in the goal state, so the answer is known before the work starts. The same
+function is in audit-log.py and session-profile.py (standalone scripts); test_compile_scope.py fails if they differ.
+
 ### `build_proposals(corpus)`
 
 **Coverage gap** — no docstring in the source.
@@ -169,5 +176,5 @@ docs/profiles/<sp-id>/profile.json in the window - session-profile.py output (da
 
 ## Coverage
 
-- Public functions: **22** · documented: **5** (**23%**)
+- Public functions: **23** · documented: **6** (**26%**)
 - Undocumented (recorded, not invented): `find_root`, `now_iso`, `read_jsonl`, `append_jsonl`, `scrub`, `is_tainted`, `load_corpus`, `score`, `build_proposals`, `dream_id`, `render_data_js`, `render_html`, `append_diary`, `cmd_run`, `cmd_capture_mitigation`, `cmd_apply_decisions`, `cmd_list`

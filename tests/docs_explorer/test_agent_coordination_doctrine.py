@@ -169,7 +169,18 @@ class SeededSectionTests(unittest.TestCase):
             tree_sec = section(self.tree, sid)
             self.assertIsNotNone(base_sec, f"{sid} missing from base")
             self.assertIsNotNone(tree_sec, f"{sid} missing from the tree")
-            self.assertEqual(base_sec, tree_sec, f"{sid} drifted from origin/main")
+            self.assertEqual(self.pinned(sid, base_sec), self.pinned(sid, tree_sec), f"{sid} drifted from origin/main")
+
+    @staticmethod
+    def pinned(sid, text):
+        """CO-S0's title and "When it runs" were changed by the owner on 2026-12-31 (revision 125); their
+        words are pinned by test_compile_scope.py, and every other byte stays pinned here."""
+        if sid != "CO-S0":
+            return text
+        lines = text.split("\n")
+        rest = [line for line in lines if not line.startswith(("## CO-S0", "**When it runs.**"))]
+        assert len(lines) - len(rest) <= 2, "only the title and one paragraph may be exempt"
+        return "\n".join(rest)
 
     def test_a_one_byte_change_to_a_seeded_section_is_detected(self):
         original = section(self.tree, "CO-S0")

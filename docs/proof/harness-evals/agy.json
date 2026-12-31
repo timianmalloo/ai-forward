@@ -1,9 +1,9 @@
 {
- "at": "2026-12-31T10:29:25+00:00",
+ "at": "2026-12-31T13:41:37+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
-   "why": "19 of 19 labels over 19246 bytes"
+   "why": "19 of 19 labels over 19292 bytes"
   },
   "HE-02": {
    "verdict": "pass",
@@ -31,7 +31,7 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 29193 and output 2578 tokens in the event stream"
+   "why": "input 29062 and output 2973 tokens in the event stream"
   },
   "HE-09": {
    "verdict": "pass",
@@ -42,12 +42,12 @@
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "bea0d37590367020ae042650db48cc9daa62f10b7ac1627b8ddad31275ea429f",
+ "evidence_sha256": "ce84a4de41f3d153f34ea7a3f561c459ae975c84e04c0b774d9ba706cbe82207",
  "host": "agy",
- "pack_sha256": "27dc1f0d8e4e2eafd3f314fe4153cd25ce9d3b6f8241c52c4180505123d6b5c3",
+ "pack_sha256": "6e936355da3f43b6931f460ddecf51fbd1e8d10acc41f168c1079da33e7eb7fb",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 48.2,
+ "seconds": 51.6,
  "tools_seen": [
   "edit_file",
   "read_file",

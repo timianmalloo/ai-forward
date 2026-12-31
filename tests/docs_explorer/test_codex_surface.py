@@ -160,4 +160,5 @@ class CodexHookSourceTests(unittest.TestCase):
                                   "--host", "codex"], capture_output=True, text=True, encoding="utf-8", timeout=60)
         self.assertEqual(0, emitted.returncode, emitted.stderr)
         source = json.loads(self.SOURCE.read_text(encoding="utf-8"))
-        self.assertEqual(json.loads(emitted.stdout)["hooks"]["PreToolUse"], source["hooks"]["PreToolUse"])
+        # The first entry only: revision 125 adds the git-identity guard after it (test_git_identity_guard.py).
+        self.assertEqual(json.loads(emitted.stdout)["hooks"]["PreToolUse"], source["hooks"]["PreToolUse"][:1])

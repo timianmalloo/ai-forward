@@ -1,9 +1,9 @@
 {
- "at": "2026-12-31T10:29:23+00:00",
+ "at": "2026-12-31T13:41:24+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
-   "why": "19 of 19 labels over 19246 bytes"
+   "why": "19 of 19 labels over 19292 bytes"
   },
   "HE-02": {
    "verdict": "not-applicable",
@@ -31,7 +31,7 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 144397 and output 477 tokens in the event stream"
+   "why": "input 128774 and output 530 tokens in the event stream"
   },
   "HE-09": {
    "verdict": "inconclusive",
@@ -42,12 +42,12 @@
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "adfdb9e7f1d195ac8894377ed144a20242e89cc72b4d95884c0e7cf858da9ce8",
+ "evidence_sha256": "b6bf401443689eca0776a768343def384217f076ee12729388422b2ada5346c3",
  "host": "codex",
- "pack_sha256": "27dc1f0d8e4e2eafd3f314fe4153cd25ce9d3b6f8241c52c4180505123d6b5c3",
+ "pack_sha256": "6e936355da3f43b6931f460ddecf51fbd1e8d10acc41f168c1079da33e7eb7fb",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 45.3,
+ "seconds": 38.9,
  "tools_seen": [
   "Bash",
   "apply_patch",

@@ -90,7 +90,7 @@ Conventions
 | `--field` | print just this field (e.g. prompt) |
 | `--file` | JSON file (or - for stdin) |
 | `--from-json` | read fields from a JSON object (path or - for stdin) |
-| `--gate` | exit non-zero when a substantive turn in scope recorded no goal-state/tier or exceeded its declared fan-out cap |
+| `--gate` | exit non-zero when a substantive turn in scope recorded no goal-state/tier, exceeded its declared fan-out cap, or skipped a required compile (CO-S0) |
 | `--git-before` | HEAD sha captured before the work began |
 | `--git` | capture current git context |
 | `--goal-file` | read --goal from a UTF-8 file (or - for stdin); argv through a Windows console is not UTF-8 (pack finding #1) |
@@ -380,6 +380,13 @@ therefore gateable: exit 1 while any line is unreadable, naming file and line nu
 
 Advisory: surface meaningful changes that may not be in the change log yet.
 
+### `compile_required(entry)`
+
+CO-S0: large or multi-agent work starts from a compiled prompt; other work may (owner, 2026-12-31).
+
+Tier and fan-out cap are declared in the goal state, so the answer is known before the work starts. The same
+function is in dream.py and session-profile.py (standalone scripts); test_compile_scope.py fails if they differ.
+
 ### `main_line_findings(entries)`
 
 Main-line budget gaps and over-runs across audit entries (F-14, class CTX-M).
@@ -412,5 +419,5 @@ Ingest a session-export JSON array of turns into the audit log (build on session
 
 ## Coverage
 
-- Public functions: **43** · documented: **26** (**60%**)
+- Public functions: **44** · documented: **27** (**61%**)
 - Undocumented (recorded, not invented): `now_iso`, `record_start`, `audit_dir`, `log_path`, `read_log`, `append_log`, `git`, `git_context`, `commits_between`, `find_template`, `cmd_append`, `cmd_change`, `cmd_list`, `cmd_search`, `cmd_get`, `cmd_render`, `cmd_git_context`

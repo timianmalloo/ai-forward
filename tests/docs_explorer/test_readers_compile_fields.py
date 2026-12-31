@@ -72,7 +72,7 @@ FIXTURE = [
     compilation("al-c2", raw="al-r2", engine=0.001),
     run("al-w1", compiled_from="al-c1", edit_distance=0.31),
     run("al-w2", compiled_from="al-c2", edit_distance=0.05),
-    run("al-w3", compiled=False),
+    run("al-w3", compiled=False, tier="T2"),
 ]
 
 
@@ -148,14 +148,15 @@ class ProfilerCompileMeasurementTests(unittest.TestCase):
         self.assertEqual(sp.compile_measurements(self.tmp, 0), sp.compile_measurements(self.tmp, 0))
 
     def test_sp27_fires_inferred_and_skips_t0(self):
-        m = self._measure([run("al-w3", compiled=False, tier="T1")])
+        m = self._measure([run("al-w3", compiled=False, tier="T2")])
         f = {x["id"]: x for x in sp.compile_findings(m)}
         self.assertIn("SP-27", f)
         self.assertEqual("Inferred", f["SP-27"]["confidence"])
         self.assertEqual(["F-26"], f["SP-27"]["fixes"])
         self.assertIn("skill-al-w3", f["SP-27"]["evidence"][0]["note"])
-        m0 = self._measure([run("al-w3", compiled=False, tier="T0")])
-        self.assertNotIn("SP-27", {x["id"] for x in sp.compile_findings(m0)})
+        for tier in ("T0", "T1"):
+            m0 = self._measure([run("al-w3", compiled=False, tier=tier)])
+            self.assertNotIn("SP-27", {x["id"] for x in sp.compile_findings(m0)}, tier)
 
     def test_sp28_fires_verified_above_0_2_not_at_0_2(self):
         m = self._measure([compilation("al-c1"), run("al-w1", compiled_from="al-c1", edit_distance=0.25)])
@@ -242,7 +243,8 @@ class DreamCompileMinerTests(unittest.TestCase):
         return [p for p in proposals if str(p.get("sig", "")).startswith("CO-S0")]
 
     def test_compiled_false_presence_proposal(self):
-        ps = [p for p in self._props([run("al-w3", compiled=False), run("al-w1", compiled_from="al-c1", edit_distance=0.1)])
+        ps = [p for p in self._props([run("al-w3", compiled=False, tier="T2"), run("al-w4", compiled=False),
+                                      run("al-w1", compiled_from="al-c1", edit_distance=0.1, tier="T2")])
               if "presence" in p["sig"]]
         self.assertEqual(1, len(ps))
         self.assertIn("1/2", ps[0]["title"])

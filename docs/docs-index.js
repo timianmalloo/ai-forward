@@ -5135,7 +5135,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "258b3eabc7fecdcf84c6a66c6a50ab0cb18f00138b65adf11b26c620a60286ea"
+      "sourceSha256": "97f936072d183f70022ce6459498f8d72123fda760235bdb3c87584d84a8da8f"
     },
     {
       "id": "docs-index",
@@ -10576,7 +10576,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b8fcb688561451428f21c51d8373255cb5b21b61a3aede1679711cbca2e39dbc"
+      "sourceSha256": "6d7836bfbdbbcd7d0a8f390b7bb4cef172f13cb6702b562643ffeab4c040f6e9"
     },
     {
       "id": "plan-native-coordination-repair",
@@ -11781,7 +11781,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TD\n  A[profile run] --> B{audit-log.jsonl present?}\n  B -- no --> C[compile section: not recorded; findings unchanged]\n  B -- yes --> D[one pass: compilations by id, workflow runs by session]\n  D --> E{any compiled:false with tier != T0?}\n  E -- yes --> F[SP-27 Inferred, fix F-26]\n  D --> G{template median edit_distance > 0.2?}\n  G -- yes --> H[SP-28 Verified, fix F-27]\n  D --> I[render tables; every empty cell = not recorded]\n  L[lint run] --> M{skills root found?}\n  M -- no --> N[exit 2: usage, names the roots tried]\n  M -- yes --> O[per skill: seat, fan-out, hard stop, dispatch order]\n  O --> P{refusals?}\n  P -- yes --> Q[print grammar lines; exit 1]\n  P -- no --> R[clean; exit 0]"
         }
       ],
-      "sourceSha256": "ef675b2f3273b971ef356b89c223904a51e80dbfb58d5fa76baf16bdc0508dee"
+      "sourceSha256": "62f7d8951a535624605a630b0bfb24b4681346d55847e8d007634325a9f2b8bd"
     },
     {
       "id": "spec-compile-stage",
@@ -11837,7 +11837,7 @@ window.DOCS_INDEX = {
           "mermaid": "flowchart TD\n  start([Operator: /compile text or --from-audit id]) --> empty{empty?}\n  empty -->|yes| rEmpty[Refuse: empty prompt] --> stop1([Nothing logged])\n  empty -->|no| pass{goal-state block present?}\n  pass -->|yes| pt[Pass-through: keep goal state, self-trace each clause] --> tmpl\n  pass -->|no| tmpl{template for harness?}\n  tmpl -->|missing| rTmpl[Refuse: template missing, list installed] --> stop2([Nothing logged])\n  tmpl -->|found| skel[Engine: resolve references, graph neighbours, skeleton]\n  skel --> model{model step available?}\n  model -->|no| nc[Fields = NOT COMPILED] --> gateNC[Gate: field missing + raw mismatch only; compiled:false]\n  gateNC -->|pass| out\n  model -->|yes| fill[Model fills goal-state fields and assumptions]\n  fill --> gate[verify-compiled-prompt.py]\n  gate -->|refused| why[Show clause or field and the fix] --> retry{retries < 2?}\n  retry -->|yes| fill\n  retry -->|no| hand[Hand to the operator with the refusal; nothing logged] --> stop3([Operator edits prose or answers])\n  gate -->|pass| cons{consequential assumptions?}\n  gateNC -->|refused| why\n  cons -->|yes| dr[Emit decision requests; mark not-dispatchable until answered]\n  cons -->|no| out\n  dr --> out[Print compiled prompt; clipboard when available else reported as skipped; append compilation entry]\n  out --> edit{operator edits?}\n  edit -->|yes| out2[Edited text is what the workflow receives; its entry records edit_distance]\n  edit -->|no| run\n  out2 --> run([Workflow starts from the compiled prompt: compiled_from = id])\n  interrupt([Interrupted anywhere before append]) -.-> none([No partial entry; a later entry marks the stale marker: duration not recorded])"
         }
       ],
-      "sourceSha256": "0b9b1afd2f95b563a0f940af93dbc5aa6d0ca90c71b7ea5531369fcc29396c3f"
+      "sourceSha256": "ef2481a4adee1acd7d681f8294b3123f268c5591fd8226ffa3f4f4e7ccc93853"
     },
     {
       "id": "spec-coordination-runtime-v2",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "a4a6dbcda42d22619b50033e7617691594b3ec4ccf966698935912351d5f0871"
+  "graphSha256": "9c7bf71d577c675d50e81b0535aa7b2867792b73b277f07176a21ac9ba2d5286"
 };

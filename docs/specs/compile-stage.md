@@ -70,7 +70,7 @@ The operator types two lines into Claude Code: *"add a deadline and a fallback t
 - **In:**
   - A deterministic engine, `prompt-compile.py` (stdlib), that builds the **skeleton**: resolved references, docs-graph neighbours, the harness template, the audit ids, the trace table.
   - A model step, run by the **running agent** (no separate model call is required), that fills the goal-state fields and writes the assumptions into that skeleton.
-  - A utility skill, `/compile`, so the operator can compile alone, edit, and start a workflow from the result; and a shared stage **CO-S0** the prose-input skills cite so a workflow compiles when no compiled prompt is in hand.
+  - A utility skill, `/compile`, so the operator can compile alone, edit, and start a workflow from the result; and a shared stage **CO-S0** the prose-input skills cite so a workflow compiles when no compiled prompt is in hand. *(Amended 2026-12-31 by the owner, revision 125: required for large or multi-agent work only, optional elsewhere; asked of everything, 93% of turns skipped it)*
   - One **harness template** per harness the pack installs to, versioned.
   - A gate, `verify-compiled-prompt.py`, that refuses a compiled prompt that adds scope or lacks a field.
   - Logging of raw and compiled together in the existing audit log; the measurements named in §NFR and §Observability.

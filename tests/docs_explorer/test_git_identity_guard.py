@@ -208,6 +208,24 @@ class MainSubprocessTests(unittest.TestCase):
         self.assertEqual((0, ""), (read.returncode, read.stdout.strip()), "no opinion, never an approval")
 
 
+    def test_codex_denies_with_the_reply_shape_it_honours(self):
+        """The payload is Codex 0.180.0's own (recorded by harness-eval, 2026-12-31); the reply is the nested
+        decision its lease refusals already stop a write with (HE-04)."""
+        def call(command, tool="Bash"):
+            return self._run("codex", {"hook_event_name": "PreToolUse", "tool_name": tool,
+                                       "tool_input": {"command": command}, "tool_use_id": "exec-1"})
+        refused = call("git config user.name harness-eval-probe")
+        self.assertEqual(0, refused.returncode)
+        reply = json.loads(refused.stdout)["hookSpecificOutput"]
+        self.assertEqual(("PreToolUse", "deny"), (reply["hookEventName"], reply["permissionDecision"]))
+        self.assertIn("PK-07", reply["permissionDecisionReason"])
+        for harmless in ("git config user.name", "git --version", "Get-Content -LiteralPath .\\notes.txt -Raw"):
+            allowed = call(harmless)
+            self.assertEqual((0, ""), (allowed.returncode, allowed.stdout.strip()), harmless)
+        patch = call("*** Begin Patch\n*** Add File: a.md\n+git config user.name x\n*** End Patch", "apply_patch")
+        self.assertEqual((0, ""), (patch.returncode, patch.stdout.strip()), "a patch's text is not a command")
+
+
 class HookConfigsWireTheGuardWhereGrounded(unittest.TestCase):
     """The guard is wired into every host config whose PreToolUse deny contract this pack
     has grounded; agy's was grounded on 2026-12-30."""
@@ -221,6 +239,42 @@ class HookConfigsWireTheGuardWhereGrounded(unittest.TestCase):
         self.assertIn("git-identity-guard.py", wired_scripts("agy", "PreToolUse"))
         config = json.loads((GUARD.parent / "agy.ai-forward-hooks.json").read_text(encoding="utf-8"))
         self.assertIn("run_command", config["ai-forward"]["PreToolUse"][0]["matcher"].split("|"))
+
+    def test_codex_runs_the_guard_on_its_shell_tool_after_the_approved_entry(self):
+        """The lease entry stays first and unchanged: Codex approves each hook by its own definition."""
+        self.assertEqual(["git-identity-guard.py"], wired_scripts("codex", "PreToolUse"))
+        config = json.loads((GUARD.parent / "codex.hooks.json").read_text(encoding="utf-8"))
+        self.assertEqual(["apply_patch", "Bash"], [entry["matcher"] for entry in config["hooks"]["PreToolUse"]])
+
+
+class CodexRefresh(unittest.TestCase):
+    """An existing pack-made Codex hook file gains the guard; nothing else is created or changed."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("pack_apply_125", ROOT / "pack/scripts/pack-apply.py")
+        self.apply = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.apply)
+        self.shipped = json.loads((GUARD.parent / "codex.hooks.json").read_text(encoding="utf-8"))
+
+    def merge(self, config):
+        return json.loads(self.apply.merge_hook_ownership(json.dumps(config)))
+
+    def test_a_pack_made_file_gains_the_guard_once(self):
+        before = json.loads(json.dumps(self.shipped))
+        del before["hooks"]["PreToolUse"][1]
+        before["hooks"]["PreToolUse"].append({"matcher": "Bash", "hooks": [{"type": "command", "command": "mine"}]})
+        after = self.merge(before)
+        self.assertEqual(before["hooks"]["PreToolUse"] + [self.shipped["hooks"]["PreToolUse"][1]],
+                         after["hooks"]["PreToolUse"])
+        self.assertEqual(after, self.merge(after), "a second refresh adds nothing")
+        self.assertEqual(self.shipped, self.merge(self.shipped))
+
+    def test_a_file_the_pack_did_not_make_is_left_alone(self):
+        for config in ({"hooks": {}},
+                       {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "mine"}]}]}},
+                       {"hooks": {"PreToolUse": [{"matcher": "Write", "hooks": [{"type": "command", "command":
+                        self.shipped["hooks"]["PreToolUse"][0]["hooks"][0]["command"].replace("codex", "grok")}]}]}}):
+            self.assertEqual(config, self.merge(config))
 
 
 if __name__ == "__main__":

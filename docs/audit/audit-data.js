@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2026-12-31T10:24:30Z",
+  "generated": "2026-12-31T13:40:37Z",
   "audit": [
     {
       "actor": null,
@@ -14083,6 +14083,28 @@ window.AUDIT_DATA = {
       "goal": "No two sessions hold one lease; every approved drm-0011 control exists; every harness is measured live.",
       "done_when": "Explorer and race tests pass, claims gate is green, live receipts are current, merged to main.",
       "tier": "T1"
+    },
+    {
+      "id": "al-01MB659FVNG9S0WWSQFR7HX00H",
+      "shortname": "codex-identity-guard-and-compile-scope",
+      "datetime": "2026-12-31T13:40:35Z",
+      "session": "rev125",
+      "prompt": "decisions:\n1: yes\n2: require it only for large or multi-agent work\n3: I will make the call might be a couple days out",
+      "summary": "Revision 125. Codex runs the git-identity guard on every shell call (matcher Bash, nested deny); the entry waits for the owner's approval in /hooks. Prompt compiling (CO-S0) is required for large or multi-agent work only: tier T2, a fan-out cap of 2 or more, or a coordination skill; selfcheck --gate, the dream miner and the profiler count only that work. HE-09 now reads stderr, where Codex reports a denial. CFD-Workbench is not updated: the owner will say when.",
+      "kind": "prompt",
+      "skill": null,
+      "tool": null,
+      "actor": null,
+      "artifacts": [
+        "pack/adapters/hooks/codex.hooks.json",
+        "pack/knowledge/agent-coordination.md"
+      ],
+      "tags": [],
+      "outcome": "success",
+      "goal": "Codex has the identity guard; compiling is asked only of large or multi-agent work.",
+      "done_when": "Tests and gates pass, live receipts are current, merged to main.",
+      "tier": "T1",
+      "fan_out": 0
     }
   ],
   "changes": [
@@ -15910,6 +15932,27 @@ window.AUDIT_DATA = {
         ]
       },
       "audit_ref": "al-01MB5T2DFWD4C1BZZW6MCGF8J1"
+    },
+    {
+      "id": "cl-01MB659GVEB3E7GP4DXPSJSFMX",
+      "datetime": "2026-12-31T13:40:36Z",
+      "session": "rev125",
+      "kind": "design",
+      "skill": null,
+      "title": "Compile (CO-S0) is required for large or multi-agent work only",
+      "prompt": null,
+      "summary": "Revision 125. Codex runs the git-identity guard on every shell call (matcher Bash, nested deny); the entry waits for the owner's approval in /hooks. Prompt compiling (CO-S0) is required for large or multi-agent work only: tier T2, a fan-out cap of 2 or more, or a coordination skill; selfcheck --gate, the dream miner and the profiler count only that work. HE-09 now reads stderr, where Codex reports a denial. CFD-Workbench is not updated: the owner will say when.",
+      "rationale": "Owner's decision. Asked of every substantial turn, the step was skipped 93% of the time. The triggers are fields the goal state already declares, so the answer is known before work starts and can be checked after. /deliver keeps compiling because its checkpoint format stores the compiled contract.",
+      "artifacts": [],
+      "tags": [],
+      "git": {
+        "before": "685da5c",
+        "after": "685da5c711412a6b90bdca6a797cc46c2767f083",
+        "branch": "rev125-codex-identity-and-compile-scope",
+        "pushed": null,
+        "commits": []
+      },
+      "audit_ref": "al-01MB659FVNG9S0WWSQFR7HX00H"
     }
   ],
   "messages": [
