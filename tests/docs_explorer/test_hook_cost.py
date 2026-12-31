@@ -67,7 +67,8 @@ ROUTES_BEFORE = {
         "subagentStop": ["mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"],
     },
     "agy": {
-        "PreToolUse": ["reread-guard.py"], "PreInvocation": ["session-start.py", "mail-doorbell.py"],
+        "PreToolUse": ["reread-guard.py", "git-identity-guard.py"],  # identity guard added in revision 122
+        "PreInvocation": ["session-start.py", "mail-doorbell.py"],
         "PostToolUse": ["heartbeat.py"], "Stop": ["heartbeat.py", "owner-review-gate.py"],
     },
 }

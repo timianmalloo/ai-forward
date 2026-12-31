@@ -191,7 +191,8 @@ class ProcessContractTests(unittest.TestCase):
         for _ in range(2):
             p = self._run("agy", payload)
             self.assertEqual(0, p.returncode)
-            self.assertEqual({"decision": "allow"}, json.loads(p.stdout))
+            # HOST-V: silence, not `allow`: the entry also carries shell commands, which must not be approved.
+            self.assertEqual("", p.stdout.strip())
         p = self._run("agy", payload)
         self.assertEqual(0, p.returncode)
         out = json.loads(p.stdout)

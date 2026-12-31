@@ -163,7 +163,7 @@ representation-contract failure, not a reason to bypass merges for authored file
 4. A control is not a control until it has been **observed failing** on the un-fixed code.
 5. If the class would help any project — not just this one — raise it upstream via `/extendaibundle` (CI8).
 
-**Status counts:** project classes: controlled `43` · partially-controlled `24` · uncontrolled `8`; inherited table: controlled `23` · partially-controlled `4` · uncontrolled `22`
+**Status counts:** project classes: controlled `43` · partially-controlled `25` · uncontrolled `8`; inherited table: controlled `23` · partially-controlled `4` · uncontrolled `22`
 *Checked, not trusted: `tests/docs_explorer/test_defect_register_counts.py` tallies each entry's leading status and fails when this line disagrees, printing the corrected line (FR-076, class REC-A). Change a status, change this line. A status is one of the three schema values; a qualifier after it does not change the count.*
 **Recurrence since last review:** `0` — *a second occurrence of a known class means the control was wrong, not that someone was careless (CI4).*
 
@@ -681,7 +681,8 @@ representation-contract failure, not a reason to bypass merges for authored file
   extension branch is killed. The installed runner test also checks the persisted counter.
   See `docs/proof/native-coordination-repair.md`; live readiness remains separate.
 - **Status:** `partially-controlled` — earlier request/response controls remain; timeout
-  residuals remain; the ACP startup parser now has a recorded-wire control. Unattended
+  residuals remain; the Copilot half of "closed for both harnesses" was refuted on 1.0.98 (HOST-V);
+  the ACP startup parser now has a recorded-wire control. Unattended
   rollout requires fresh profile qualification.
 - **Requalification finding:** the repaired parser consumes Grok's six extensions, then
   encounters `available_commands_update` before the session/new response. It correctly
@@ -918,6 +919,16 @@ representation-contract failure, not a reason to bypass merges for authored file
   - `2026-09-20` **ai-forward, S1 three-harness test, Antigravity 1.2.7** — `heartbeat`'s `PostToolUse` handler was in the direct form: loaded, never fired (Stop rows carried `calls 0` after tool calls); the doorbell answered `{"injectSteps": ["…"]}` and the CLI logged `failed to unmarshal result … via protojson`. A first diagnosis (revision 83) blamed a missing `"enabled": true` — the host's docs say the flag defaults to true, so that was wrong; the host's own docs (`https://antigravity.google/docs/hooks`) and three headless probes settled it: wrapped `PostToolUse` counts calls (`calls 2`), object `injectSteps` are quoted by the model, and a `Stop` hook answering `{"decision": "continue"}` holds a stopping session (Ruling 5). `note-20260920-agy-hooks-loaded-but-not-enabled` (with its correction section).
 - **Control:** landed for Antigravity — `test_agy_hooks_enabled.py` pins the per-event shape from the host docs (tool events wrapped, lifecycle events direct, the gate on `Stop`) and `test_mail_doorbells.py` pins the object reply; the readiness note records **loaded** and **fired** as two facts per channel. The general rule: every host adapter is checked against the host's *published* schema and a *live* run before any row leaves `observed-only`; a diagnosis that names a cause the host docs contradict is itself a finding (the revision-83 case).
 - **Status:** `controlled` for Antigravity; the same two questions are owed for Grok Build and Copilot CLI before their remaining rows move
+
+### HOST-V — A host changes its tool names or the reply it obeys, and a guard built on the old ones goes silent
+- **Signature:** a hook is keyed on a tool name, an argument name or a reply shape recorded from one host version. The host ships another. The matcher selects nothing, or the reply is ignored, and the tool call goes ahead. No error appears on either side. Where the hook did run, our ledger still records `refused`.
+- **Why it survives:** offline tests replay the recorded payload, so they stay green for ever. The hosts update themselves. A guard that never fires and a guard with nothing to refuse look the same.
+- **Instances:**
+  - `2026-12-30` **Antigravity 1.6.5/1.6.6** — `view_file`, `write_to_file` and `replace_file_content` had become `read_file`, `write_file` and `edit_file`, and `AbsolutePath`/`TargetFile` had become `Path`. The re-read guard and the lease guard matched no call. The parser would have rejected the new payload too, so a matcher-only fix would still have failed.
+  - `2026-12-30` **Copilot CLI 1.0.98** — a deny sent only inside `hookSpecificOutput` was ignored; the same decision at the top level blocked the write. The register had called this closed after one run on 1.0.80.
+- **Sweep:** every hook in `pack/adapters/hooks` and the ownership parser, for each host. Found on the way: the re-read guard answered `{"decision": "allow"}` to every Antigravity call it saw, which would have approved shell commands once `run_command` was matched; and `dispatch.py` joined `allow` and `deny` into a text no host reads.
+- **Control:** `harness-eval.py` (HE-02, HE-03, HE-04, HE-05, HE-09) asks the installed host itself, and its receipt goes stale when the host version or the hook code changes. Offline, `tests/docs_explorer/test_host_reply_and_vocabulary.py` replays the recorded new payloads (10 of 11 seen failing first), and the Antigravity matcher is generated from the parser's own table, so the two cannot disagree.
+- **Status:** `partially-controlled` — the live check needs a login and quota, so it runs on a person's machine, not in CI. Codex and Grok are not measured until their test folders are trusted.
 
 ### RUN-A — Admission checks a different object, authority or lifecycle point from use
 - **Signature:** valid evidence is checked, but a different prompt rendition, executable,

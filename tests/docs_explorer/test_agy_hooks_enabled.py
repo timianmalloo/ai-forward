@@ -31,7 +31,7 @@ class AgyHooksEnabledTests(unittest.TestCase):
         # say which hooks run there
         self.assertEqual(wired_scripts("agy", "PostToolUse"), ["heartbeat.py"])
         self.assertEqual(wired_scripts("agy", "PreInvocation"), ["session-start.py", "mail-doorbell.py"])
-        self.assertEqual(wired_scripts("agy", "PreToolUse"), ["reread-guard.py"])
+        self.assertEqual(wired_scripts("agy", "PreToolUse"), ["reread-guard.py", "git-identity-guard.py"])
         self.assertEqual(wired_scripts("agy", "Stop"), ["heartbeat.py", "owner-review-gate.py"],
                          "Antigravity has a Stop event; the gate is wired on it")
 

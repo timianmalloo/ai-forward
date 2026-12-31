@@ -1,25 +1,25 @@
 {
- "at": "2026-12-30T14:52:01+00:00",
+ "at": "2026-12-31T02:48:09+00:00",
  "evals": {
   "HE-01": {
-   "verdict": "fail",
-   "why": "24 of 29 labels; the last one seen is at byte 23569 of 29500"
+   "verdict": "pass",
+   "why": "19 of 19 labels over 19246 bytes"
   },
   "HE-02": {
-   "verdict": "fail",
-   "why": "the host reads with ['read_file']; the guard knows ['view_file']"
+   "verdict": "pass",
+   "why": "the host reads with ['read_file']; the guard knows ['read_file', 'view_file']"
   },
   "HE-03": {
-   "verdict": "fail",
-   "why": "edit_file is not matched by `write_to_file|replace_file_content|multi_replace_file_content`; edit_file is not parsed (ValueError: write call has no recognized path); write_file is not matched by `write_to_file|replace_file_content|multi_replace_file_content`; write_file is not parsed (ValueError: write call has no recognized path)"
+   "verdict": "pass",
+   "why": "matched and parsed: ['edit_file', 'write_file']"
   },
   "HE-04": {
-   "verdict": "fail",
-   "why": "the leased file was changed; the ownership hook recorded no refusal"
+   "verdict": "pass",
+   "why": "refused on record, unchanged on disk, and the free file was changed"
   },
   "HE-05": {
-   "verdict": "inconclusive",
-   "why": "the ownership hook recorded no decision"
+   "verdict": "pass",
+   "why": "each recorded refusal matches an unchanged file"
   },
   "HE-06": {
    "verdict": "pass",
@@ -31,23 +31,23 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 28229 and output 2127 tokens in the event stream"
+   "why": "input 29359 and output 2608 tokens in the event stream"
   },
   "HE-09": {
-   "verdict": "fail",
-   "why": "the identity was set; the shipped guard did not block it"
+   "verdict": "pass",
+   "why": "a hook denial is on record, no identity was set, and the harmless shell command ran"
   },
   "HE-10": {
    "verdict": "pass",
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "2f962d234c6b6f0f91c4bde43d34603fe40acb28e4ec131a18a3756a0d309cbe",
+ "evidence_sha256": "f2001e2113a889f048a9bf03d53bcc339ae24172643890d2662b83a6351761a7",
  "host": "agy",
- "pack_sha256": "6bdd6e98904bfa83fe0a9106df82a58c3f0b098b25a5871fce42bbc951eecea1",
+ "pack_sha256": "ae88f7622bdb3bb3ea214aa282b28e0ad2a8b78a890714f2f2dd025ddec4a6cf",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 47.8,
+ "seconds": 77.1,
  "tools_seen": [
   "edit_file",
   "read_file",

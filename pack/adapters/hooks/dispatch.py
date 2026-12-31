@@ -71,7 +71,7 @@ _PLAN = {
         "subagentStop": ("mail-doorbell.py", "heartbeat.py", "owner-review-gate.py"),
     },
     "agy": {
-        "PreToolUse": ("reread-guard.py",),
+        "PreToolUse": ("reread-guard.py", "git-identity-guard.py"),
         "PreInvocation": ("session-start.py", "mail-doorbell.py"),
         "PostToolUse": ("heartbeat.py",),
         "Stop": ("heartbeat.py", "owner-review-gate.py"),
@@ -87,6 +87,8 @@ def _merge(into, item):
     for key, value in item.items():
         if key not in into or into[key] == value:
             into[key] = value
+        elif key in ("decision", "permissionDecision") and "deny" in (into[key], value):
+            into[key] = "deny"      # joined text ("allow\ndeny") is a decision no host reads
         elif isinstance(into[key], dict) and isinstance(value, dict):
             _merge(into[key], value)
         elif isinstance(into[key], list) and isinstance(value, list):

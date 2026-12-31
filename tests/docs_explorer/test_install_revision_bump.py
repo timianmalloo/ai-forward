@@ -25,7 +25,7 @@ from test_upstream_adoption_integration import (recovered_revision_108_install, 
                                                recovered_revision_114_install, recovered_revision_115_install,
                                                recovered_revision_116_install, recovered_revision_117_install,
                                                recovered_revision_118_install, recovered_revision_119_install,
-                                               recovered_revision_120_install)
+                                               recovered_revision_120_install, recovered_revision_121_install)
 
 REPO = Path(__file__).resolve().parents[2]
 INSTALL = "pack/adapters/INSTALL.md"
@@ -326,7 +326,7 @@ class Revision121MetadataTests(unittest.TestCase):
     """Revision 121: live harness conformance evals, one new skill and one new script."""
 
     def test_revision_121_is_the_one_harness_evals_delta(self):
-        raw = (REPO / INSTALL).read_bytes()
+        raw = recovered_revision_121_install()
         frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
         self.assertRegex(frontmatter, r"(?m)^revision: 121$")
         self.assertIn("bundle_version: '2026.12.30.1'", frontmatter)
@@ -341,6 +341,25 @@ class Revision121MetadataTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             recovered_revision_120_install(raw.replace(b"area: agy-native-swarm-coordination",
                                                        b"area: agy-native-swarm-coordinatioN", 1))
+
+
+class Revision122MetadataTests(unittest.TestCase):
+    """Revision 122: the write guard works on Copilot and Antigravity; AGENTS.md fits; claims have a register."""
+
+    def test_revision_122_is_the_one_host_vocabulary_delta(self):
+        raw = (REPO / INSTALL).read_bytes()
+        frontmatter = raw.split(b"---\n", 2)[1].decode("utf-8")
+        self.assertRegex(frontmatter, r"(?m)^revision: 122$")
+        self.assertIn("bundle_version: '2026.12.30.2'", frontmatter)
+        self.assertIn("scripts: 49 }", frontmatter)
+        self.assertEqual(1, frontmatter.count("  - { type: "))
+        self.assertIn("area: host-reply-vocabulary-size-limit-and-claims", frontmatter)
+        for path in ("scripts/prove.py", "adapters/hooks/agy.ai-forward-hooks.json", "context-budget.json"):
+            self.assertTrue((REPO / "pack" / path).is_file(), path)
+        self.assertEqual(312057, len(recovered_revision_121_install(raw)))
+        with self.assertRaises(AssertionError):
+            recovered_revision_121_install(raw.replace(b"area: harness-conformance-evals",
+                                                       b"area: harness-conformance-evalS", 1))
 
 
 if __name__ == "__main__":

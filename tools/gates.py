@@ -230,6 +230,7 @@ GATES = [
     ("1f", "documented commands run in any shell", command("pack/scripts/verify-documented-commands.py", "--root", REPO), ALL, True, "check"),
     ("1g", "ruling citations resolve to one heading each", command("pack/scripts/verify-ruling-citations.py", "--root", REPO), ALL, True, "check"),
     ("1h", "inline markers carry their required fields", command("pack/scripts/marker-lint.py", "--root", REPO, "--gate"), ALL, True, "check"),
+    ("1i", "claims: no new proof gap (prove.py)", command("pack/scripts/prove.py", "gate"), ALL, True, "check"),
     ("2", "source<->install drift (pack/ is the only source of truth)", drift, ALL, True, "check"),
     ("4", "docs explorer core contracts", node_contracts, {"linux"}, True, "node"),
     ("4b", "explainer render + accessibility proof", explainer, {"linux"}, True, "node"),

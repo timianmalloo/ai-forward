@@ -743,11 +743,7 @@ class HookTests(GitCase):
         result = self.run_cli("hook", session="opus",
                               stdin='{"tool_name":"Bash","tool_input":{"command":"ls"}}')
         out = json.loads(result.stdout)
-        self.assertEqual(out["hookSpecificOutput"]["permissionDecision"], "allow")
-        # Phase 3 widened this: the reason now covers reads as well as path-less calls,
-        # because the parser normalises the envelope and the hook applies the write policy.
-        self.assertIn("no write to a coordinated path",
-                      out["hookSpecificOutput"]["permissionDecisionReason"])
+        self.assertEqual({}, out, "a call that writes nothing gets no opinion: `allow` would approve a shell command")
 
     def test_P8_hook_never_raises_or_asks_on_malformed_payload(self):
         """G1. A hook that crashes on a bad payload blocks every edit in the session.

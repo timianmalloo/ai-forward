@@ -2062,6 +2062,11 @@ _WRITE_TOOLS = {"edit", "create", "write", "apply_patch", "str_replace", "search
                 "notebookedit", "edit_file", "write_file", "write_to_file",
                 "replace_file_content", "multi_replace_file_content"}
 _PATH_KEYS = ("file_path", "path", "filePath", "notebook_path", "target_file", "TargetFile")
+# HOST-V: Antigravity's write tools and the argument that names each one's target. 1.6.5 had renamed them
+# (observed 2026-12-30); the older names stay for older installs. The generated matcher is built from this
+# table, so a tool the parser knows cannot be missing from the matcher.
+_AGY_TARGETS = {"edit_file": "Path", "write_file": "Path", "write_to_file": "TargetFile",
+                "replace_file_content": "TargetFile", "multi_replace_file_content": "TargetFile"}
 
 # CAPABILITY, NOT MEASUREMENT (class CTX-H, proposal P3).
 #
@@ -2095,7 +2100,9 @@ HARNESS_STATUS = {
                "runtime has moved since, so current enforcement requires a fresh version-"
                "bound qualification. RESIDUAL from the historical proof: Copilot fails OPEN "
                "on a 30s hook timeout, so a hung hook allows; the measured historical check "
-               "was 63ms p95 and the commit floor backs it.",
+               "was 63ms p95 and the commit floor backs it. On 1.0.98 (2026-12-30) the nested "
+               "reply was ignored; the reply is now top-level. For the installed version run "
+               "harness-eval.py status.",
     },
 }
 
@@ -2395,13 +2402,15 @@ def parse_hook_request(event, repo, host=None, cwd=None):
         args = call.get("args")
         if not isinstance(args, dict):
             raise ValueError("invalid native arguments")
-        if call.get("name") in ("write_to_file", "replace_file_content", "multi_replace_file_content"):
-            if not isinstance(args.get("TargetFile"), str) or not args["TargetFile"]:
+        name = call.get("name")
+        key = _AGY_TARGETS.get(name) if isinstance(name, str) else None
+        if key:
+            if not isinstance(args.get(key), str) or not args[key]:
                 raise ValueError("native write has no target")   # nothing to judge: no decision
-            if not Path(args["TargetFile"]).is_absolute():
-                raise UnreadableWrite("native TargetFile must be absolute; hook cwd is not the tool resolver")
+            if not Path(args[key]).is_absolute():
+                raise UnreadableWrite("native {} must be absolute; hook cwd is not the tool resolver".format(key))
         # Native tool schemas, not generic aliases, choose the authoritative path.
-        event = {"tool_name": call.get("name"), "tool_input": {"file_path": args.get("TargetFile")}}
+        event = {"tool_name": name, "tool_input": {"file_path": args.get(key) if key else None}}
     if host in ("grok", "agy") and (not isinstance(event.get("tool_name"), str)
             or not event["tool_name"] or not isinstance(event.get("tool_input"), dict)):
         raise ValueError("invalid native tool call")
@@ -2523,6 +2532,8 @@ def detect_harness(event):
     if isinstance(event, dict) and isinstance(event.get("input"), dict) \
             and "toolCalls" in event["input"]:
         return "copilot"
+    if isinstance(event, dict) and "toolName" in event and "toolArgs" in event:
+        return "copilot"
     return "claude"
 
 
@@ -2546,15 +2557,15 @@ def hook_decision_of(response):
 def hook_response_is_valid(response, harness):
     """Does this response match the envelope that harness actually reads?
 
-    Copilot consumes the Claude plugin format, and the recorded corpus does not show the
-    response shape -- so both adapters emit the Claude envelope and this returns True for
-    both. That is a DELIBERATE, RECORDED assumption, not a verified fact: it is exactly
-    what a live Copilot deny would confirm or refute (H13).
+    Copilot reads the decision at the TOP level. The assumption that it also honours the
+    nested Claude envelope (H13) was refuted live on Copilot CLI 1.0.98, 2026-12-30: the
+    nested form alone let the write through (docs/proof/harness-evals/deny-shapes-2026-12-30.md).
     """
     if not isinstance(response, dict):
         return False
-    if harness == "copilot" and not response:
-        return True
+    if harness == "copilot":
+        return not response or (response.get("permissionDecision") in ("allow", "deny", "ask")
+                                and isinstance(response.get("permissionDecisionReason"), str))
     block = response.get("hookSpecificOutput")
     if not isinstance(block, dict):
         return False
@@ -2575,10 +2586,13 @@ def hook_response(decision, reason, host=None):
         return "{}"
     if host in ("grok", "agy"):
         return json.dumps({"decision": decision, "reason": reason})
-    return json.dumps({"hookSpecificOutput": {
-        "hookEventName": "PreToolUse",
-        "permissionDecision": decision,
-        "permissionDecisionReason": reason}})
+    verdict = {"permissionDecision": decision, "permissionDecisionReason": reason}
+    nested = {"hookSpecificOutput": dict(verdict, hookEventName="PreToolUse")}
+    if host == "copilot":
+        # The top-level pair is the one Copilot CLI honours. The nested one stays for the plugin's
+        # Claude-format events, whose reply shape has not been observed.
+        return json.dumps(dict(verdict, **nested))
+    return json.dumps(nested)
 
 
 def no_decision(host=None):
@@ -2623,10 +2637,14 @@ def cmd_hook(root, session, agent, now, stdin_text, repo=None, host=None, cwd=No
     refused the whole batch is refused. A false refusal costs a message; a false grant costs
     a merge.
     """
+    reply = host        # whose reply shape to use; an entry without --host may still be Copilot's
     try:
         event = json.loads(stdin_text or "")
         if not isinstance(event, dict):
             raise ValueError("payload is not an object")
+        if host is None and detect_harness(event) == "copilot":
+            reply = "copilot"
+            host = "copilot" if "toolArgs" in event else None
         if host == "copilot":
             payload = event.get("input") if isinstance(event.get("input"), dict) else event
             tool_cwd = payload.get("cwd")
@@ -2650,23 +2668,23 @@ def cmd_hook(root, session, agent, now, stdin_text, repo=None, host=None, cwd=No
                              "  because   this session works in a linked worktree and the path is in"
                              " the primary checkout, the Leader's fast-forward target\n"
                              "  remedy    write it in your own tree; the primary receives work by merge"
-                             .format(_safe(str(exc), 300)), host)
+                             .format(_safe(str(exc), 300)), reply)
     except OutsideCheckout as exc:
         reason = "the write target is outside this repository's checkouts ({})".format(_safe(str(exc), 300))
         if exc.via_alias:
-            return _not_checked(reason, host, refuse=True)
+            return _not_checked(reason, reply, refuse=True)
         # WT-E: no lease can cover a path outside every checkout, so this hook has no opinion.
         # `ask` overrode the session's own permission mode on every write to user memory or a
         # scratchpad; `allow` would grant a write anywhere on disk. No decision defers to the
         # mode -- on every host (HOST-P).
-        return no_decision(host)
+        return no_decision(reply)
     except UnreadableWrite as exc:
-        return _not_checked("unreadable patch ({})".format(_safe(str(exc), 300)), host, refuse=True)
+        return _not_checked("unreadable patch ({})".format(_safe(str(exc), 300)), reply, refuse=True)
     except Exception as exc:
-        return _not_checked("unreadable hook payload ({})".format(exc.__class__.__name__), host)
+        return _not_checked("unreadable hook payload ({})".format(exc.__class__.__name__), reply)
 
     if not calls:
-        return _not_checked("the payload matched no known harness envelope", host)
+        return _not_checked("the payload matched no known harness envelope", reply)
 
     # The PARSER normalises the envelope; the POLICY lives here. Reads are parallel and
     # writes serialize, so a `view` of a leased artifact is allowed -- refusing reads would
@@ -2674,8 +2692,9 @@ def cmd_hook(root, session, agent, now, stdin_text, repo=None, host=None, cwd=No
     paths = [p for name, p in calls if p and str(name).lower() in _WRITE_TOOLS]
     if not paths:
         # G2: powershell, view, grep -- 26,210 of the recorded Copilot invocations are
-        # `powershell` alone. A call that carries no path, or only reads one, is allowed.
-        return hook_response("allow", "coordination: no write to a coordinated path", host)
+        # `powershell` alone. A call that carries no path, or only reads one, is not ours to
+        # judge: `allow` would approve a shell command that the user's own mode would ask about.
+        return no_decision(reply)
 
     worst = None
     native = host is not None or any(str(name).lower() == "apply_patch" for name, _ in calls)
@@ -2683,7 +2702,7 @@ def cmd_hook(root, session, agent, now, stdin_text, repo=None, host=None, cwd=No
     for path in paths:
         bad = _reject_path(str(path))                   # B4 tampering
         if bad:
-            return _not_checked(bad, host, refuse=True)
+            return _not_checked(bad, reply, refuse=True)
         # B4 spoofing: identity is the ENVIRONMENT's, never the payload's sessionId.
         decision = check(root, str(path), session, now, covers=covers)
         append_decision(root, session, agent, path, decision,
@@ -2697,10 +2716,10 @@ def cmd_hook(root, session, agent, now, stdin_text, repo=None, host=None, cwd=No
 
     if worst is None:
         return hook_response("allow", "coordination: {} path(s) free or mine"
-                             .format(len(paths)), host)
+                             .format(len(paths)), reply)
     if worst["decision"] == "not_checked":
-        return _not_checked(render(worst), host)
-    return hook_response("deny", render(worst), host)
+        return _not_checked(render(worst), reply)
+    return hook_response("deny", render(worst), reply)
 
 
 def cmd_precommit(root, repo, session, agent, now):
@@ -4957,7 +4976,7 @@ def native_hook_config(host):
                    "--caller-cwd ../scripts/coord-core.py hook --host " + host)
     matcher = {"codex": "apply_patch", "claude": "Write|Edit|MultiEdit|NotebookEdit",
                "grok": "Write|Edit|MultiEdit|NotebookEdit|write_file|edit_file|search_replace",
-               "agy": "write_to_file|replace_file_content|multi_replace_file_content"}[host]
+               "agy": "|".join(_AGY_TARGETS)}[host]
     entries = [{"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": 5}]}]
     if host == "agy":
         return {"ownership-guard": {"enabled": True, "PreToolUse": entries}}

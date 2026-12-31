@@ -167,7 +167,7 @@ sequenceDiagram
   Dev->>CC: try the change (regenerated skills/agents are now live)
   CC-->>Dev: run a skill; dogfood the edit
   Dev->>Verify: pwsh tools/verify-bundle.ps1
-  Verify->>Verify: tools/gates.py — 22 gates: counts · portability · contracts · drift ·<br/>tests (xdist -n 4, then serial wallclock) · explorer ·<br/>graph · foundation · audit · coordination · evals · context budget · platform proofs
+  Verify->>Verify: tools/gates.py — 23 gates: counts · portability · contracts · drift ·<br/>tests (xdist -n 4, then serial wallclock) · explorer ·<br/>graph · foundation · audit · coordination · evals · context budget · platform proofs
   Verify-->>Dev: PASS (~15–23 min), or the first thing that is wrong
   Graph->>Explorer: index loaded; hierarchy · graph · mind map · health render
   Dev->>Pack: commit pack/ + .claude/ + .github/ + docs/ together (lockstep)

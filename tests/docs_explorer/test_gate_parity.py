@@ -26,6 +26,7 @@ CANONICAL_GATES = [
     ("1f", "documented commands run in any shell"),
     ("1g", "ruling citations resolve to one heading each"),
     ("1h", "inline markers carry their required fields"),
+    ("1i", "claims: no new proof gap (prove.py)"),
     ("2", "source<->install drift"),
     ("3", "python test suite"),
     ("4", "docs explorer core contracts"),

@@ -858,7 +858,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "7e6b5f3645565069864f374a54c025528c98dd5541a315900e9d08c2330ed935"
+      "sourceSha256": "04ec9ec1191af925532f1336f6ff43a2f4133813c4eea66e4f35cadd45450827"
     },
     {
       "id": "api-coord-decide",
@@ -1245,7 +1245,7 @@ window.DOCS_INDEX = {
       "phase": "",
       "reviewBy": "2027-03-03",
       "reviewSuggested": [],
-      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 644 public functions across 47 modules, 47% carrying a docstring.",
+      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 665 public functions across 48 modules, 47% carrying a docstring.",
       "tags": [
         "api",
         "scripts",
@@ -1259,7 +1259,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "7ec7ef26d90302dce01270ea51c04520b853fbfd9b14988727d05cb07bc46487"
+      "sourceSha256": "8b74ee5ad1d4564d45a0334a576a9464ee8ea649bcb5f1a8f86e303cdd2af04b"
     },
     {
       "id": "api-marker-lint",
@@ -1460,6 +1460,31 @@ window.DOCS_INDEX = {
       ],
       "diagrams": [],
       "sourceSha256": "9db959f23ff6c28b0b25ef83eaeae12607a8114cc275949149cb3c28bd30cd07"
+    },
+    {
+      "id": "api-prove",
+      "path": "docs/api/prove.md",
+      "title": "API — prove.py",
+      "type": "api",
+      "status": "accepted",
+      "owner": "@timianmalloo",
+      "phase": "",
+      "reviewBy": "2027-03-03",
+      "reviewSuggested": [],
+      "summary": "prove.py - one claim, one row; its standing is computed, never typed (stdlib only).",
+      "tags": [
+        "api",
+        "scripts",
+        "generated"
+      ],
+      "links": [
+        {
+          "to": "api-index",
+          "rel": "refines"
+        }
+      ],
+      "diagrams": [],
+      "sourceSha256": "1616d39452b6b9cbeb5107ee6b366fa486fcd509259dc6532dbe2a90c3612446"
     },
     {
       "id": "api-render-markdown",
@@ -1918,7 +1943,7 @@ window.DOCS_INDEX = {
         {
           "kind": "sequence",
           "title": "Key flow — the sandbox / dogfood loop (sequence)",
-          "mermaid": "sequenceDiagram\n  actor Dev as Author\n  participant Pack as pack/ (source)\n  participant Sync as tools/sync-pack.ps1\n  participant Install as .claude/ + docs/\n  participant CC as Claude Code (this repo)\n  participant Graph as docs-graph.py\n  participant Verify as tools/verify-bundle.ps1\n  participant Explorer as docs/index.html\n  participant GH as GitHub (main, protected)\n\n  Dev->>Pack: edit a knowledge doc / SKILL.md / persona / template\n  Dev->>Sync: pwsh tools/sync-pack.ps1\n  Sync->>Install: mirror knowledge, skills, agents, templates, scripts\n  Sync->>Install: route each knowledge doc by its load: scope<br/>(instructions vs .github/knowledge)\n  Sync->>Install: re-paste the CLAUDE.md / AGENTS.md managed blocks\n  Sync->>Graph: docs-graph.py derive\n  Graph->>Install: write docs/docs-index.js from frontmatter\n  Sync->>Install: build-web-index.py, build-docs-portal.py\n  Note over Sync,Install: derivation runs INSIDE sync (FR-068), so the<br/>index can never lag a run that added an artifact\n  Dev->>CC: try the change (regenerated skills/agents are now live)\n  CC-->>Dev: run a skill; dogfood the edit\n  Dev->>Verify: pwsh tools/verify-bundle.ps1\n  Verify->>Verify: tools/gates.py — 22 gates: counts · portability · contracts · drift ·<br/>tests (xdist -n 4, then serial wallclock) · explorer ·<br/>graph · foundation · audit · coordination · evals · context budget · platform proofs\n  Verify-->>Dev: PASS (~15–23 min), or the first thing that is wrong\n  Graph->>Explorer: index loaded; hierarchy · graph · mind map · health render\n  Dev->>Pack: commit pack/ + .claude/ + .github/ + docs/ together (lockstep)\n  Dev->>GH: open a PR (direct pushes are rejected)\n  GH->>GH: pack-consistency: consistency · consistency-windows ·<br/>consistency-macos (required, ~9 min: tests in 3 shards per OS) + duration-budget\n  GH-->>Dev: rebase-merge once green and up to date with main"
+          "mermaid": "sequenceDiagram\n  actor Dev as Author\n  participant Pack as pack/ (source)\n  participant Sync as tools/sync-pack.ps1\n  participant Install as .claude/ + docs/\n  participant CC as Claude Code (this repo)\n  participant Graph as docs-graph.py\n  participant Verify as tools/verify-bundle.ps1\n  participant Explorer as docs/index.html\n  participant GH as GitHub (main, protected)\n\n  Dev->>Pack: edit a knowledge doc / SKILL.md / persona / template\n  Dev->>Sync: pwsh tools/sync-pack.ps1\n  Sync->>Install: mirror knowledge, skills, agents, templates, scripts\n  Sync->>Install: route each knowledge doc by its load: scope<br/>(instructions vs .github/knowledge)\n  Sync->>Install: re-paste the CLAUDE.md / AGENTS.md managed blocks\n  Sync->>Graph: docs-graph.py derive\n  Graph->>Install: write docs/docs-index.js from frontmatter\n  Sync->>Install: build-web-index.py, build-docs-portal.py\n  Note over Sync,Install: derivation runs INSIDE sync (FR-068), so the<br/>index can never lag a run that added an artifact\n  Dev->>CC: try the change (regenerated skills/agents are now live)\n  CC-->>Dev: run a skill; dogfood the edit\n  Dev->>Verify: pwsh tools/verify-bundle.ps1\n  Verify->>Verify: tools/gates.py — 23 gates: counts · portability · contracts · drift ·<br/>tests (xdist -n 4, then serial wallclock) · explorer ·<br/>graph · foundation · audit · coordination · evals · context budget · platform proofs\n  Verify-->>Dev: PASS (~15–23 min), or the first thing that is wrong\n  Graph->>Explorer: index loaded; hierarchy · graph · mind map · health render\n  Dev->>Pack: commit pack/ + .claude/ + .github/ + docs/ together (lockstep)\n  Dev->>GH: open a PR (direct pushes are rejected)\n  GH->>GH: pack-consistency: consistency · consistency-windows ·<br/>consistency-macos (required, ~9 min: tests in 3 shards per OS) + duration-budget\n  GH-->>Dev: rebase-merge once green and up to date with main"
         },
         {
           "kind": "flowchart",
@@ -1931,7 +1956,7 @@ window.DOCS_INDEX = {
           "mermaid": "classDiagram\n  class Signature {\n    +Name name\n    +FacetList facets\n    +StyleHints? hints\n    +validate() conflicts\n    +roundTrip() bool  %% G10: identify AND generate\n  }\n  class Facet {\n    <<abstract>>\n    +String key\n  }\n  class SingleValuedFacet {\n    +Value value  %% Type, Arch, Layout, Density, Pacing, ...\n  }\n  class MultiValuedFacet {\n    +Value[] values  %% Nav, Input, Feedback, Motion, A11y (joined with +)\n  }\n  class StyleHints {\n    +String[] hints  %% bounded NL decoration, applied last\n  }\n  class Archetype {\n    +String id          %% A1..F2\n    +String name\n    +Exemplar[] exemplars\n    +Signature canonical\n    +String codegenDescriptor\n  }\n  Signature \"1\" o-- \"4..*\" Facet : composes\n  Facet <|-- SingleValuedFacet\n  Facet <|-- MultiValuedFacet\n  Signature \"0..1\" *-- \"1\" StyleHints : decorated by\n  Archetype \"1\" *-- \"1\" Signature : canonical\n  Archetype \"1\" o-- \"1..*\" Exemplar\n  note for Signature \"G4: MUST carry Type, Arch, Layout, Pacing.\\nG1: always composed with a concrete U1–U20 / S1–S10 spec.\""
         }
       ],
-      "sourceSha256": "b20a9bf57e55052e901a1947c6d1a97831f775ab4e04db9167756f2f251a41df"
+      "sourceSha256": "f44335e788c216f4586a20debb50017ad238efddae5086f10ac1796e6387db02"
     },
     {
       "id": "architecture-agent-coordination",
@@ -2565,7 +2590,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "b93756a435ec24742b24de24399041fa374b0c3abafb6fd1d30ea23d9bee3d74"
+      "sourceSha256": "be3521e8652f3d5b0cfe20c67cb75883ddac01a26db56e18a9d5f949567bc5b9"
     },
     {
       "id": "note-20260919-doctrine-stages-close-the-document",
@@ -5110,7 +5135,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "a66f59f986ef46b17cf5507b0fb0bfafae43ebd40d7c0f89e3c1a3ac9c6e07fd"
+      "sourceSha256": "e271f71ac67ae4327da9a1e963b2b7ec6494ebba4db649e0d18795a7cbf325fa"
     },
     {
       "id": "docs-index",
@@ -10484,7 +10509,7 @@ window.DOCS_INDEX = {
       "path": "docs/plans/evidence-driven-proofs.md",
       "title": "Plan: proofs that are driven by evidence, with no false claims and no silent gaps",
       "type": "plan",
-      "status": "proposed",
+      "status": "accepted",
       "owner": "@timianmalloo",
       "phase": "evidence-driven-proofs",
       "reviewBy": "2027-03-30",
@@ -10513,14 +10538,14 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "286ad235f63633d064a1cdf311b9c134a1470a027cd2d2757bd2aee3b7bf8775"
+      "sourceSha256": "e1e0e0bde6e17cc732829102bf9ad261194bbf4325de52062bcaf0b370f4be19"
     },
     {
       "id": "plan-harness-conformance-hardening",
       "path": "docs/plans/harness-conformance-hardening.md",
       "title": "Plan: harden pack conformance across harnesses",
       "type": "plan",
-      "status": "proposed",
+      "status": "accepted",
       "owner": "@timianmalloo",
       "phase": "harness-conformance",
       "reviewBy": "2027-03-30",
@@ -10551,7 +10576,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "202c16970fe274842ce62832c33b21e8469419c0c25760df6b1ecd818bae55b6"
+      "sourceSha256": "7eb481186da7dc78d6a08f88dc2d1153bc86461411de61c1dc2c4023ca589a0d"
     },
     {
       "id": "plan-native-coordination-repair",
@@ -13109,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "b0e7cc058b2e0d6f4aa4e9bf13c6ae674e96a3d1ea9b80eeccad705ca42b60c4"
+  "graphSha256": "c7f801fa2e660f5876da43ff9a7b473c85b13341da284da019503fb1d84c859c"
 };

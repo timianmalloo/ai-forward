@@ -1,12 +1,12 @@
 ---
 doc: INSTALL
 purpose: 'Deployment map and refresh changelog used by the portable bootstrap. For expert manual refreshes, `changes` lists the source paths and marked instruction sections to update. Preserve project-owned files and policy; the first-use path is one-line setup followed by a deliver request.'
-bundle_version: '2026.12.30.1'
-revision: 121
-counts: { lenses: 23, skills: 31, knowledge_docs: 40, templates: 29, scripts: 48 }
+bundle_version: '2026.12.30.2'
+revision: 122
+counts: { lenses: 23, skills: 31, knowledge_docs: 40, templates: 29, scripts: 49 }
 refresh_protocol: 'Compare your repo last-applied revision to the `revision` above. If it is lower, apply each entry in `changes` in order — re-copy the listed `paths` to their mapped destinations (deployment map in the body), re-apply the Copilot frontmatter wraps, and where an entry `deploy` says RE-PASTE, replace the managed blocks wholesale between their markers. Never overwrite an accumulated docs/docs-index.js.'
 changes:
-  - { type: added, area: harness-conformance-evals, paths: ['commands/harness-evals/', 'adapters/copilot/prompts/harness-evals.prompt.md', 'scripts/harness-eval.py', 'adapters/managed-blocks/AGENTS.block.md', 'context-budget.json', 'OVERVIEW.md', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. Adds the harness-evals skill on every surface and scripts/harness-eval.py; RE-PASTE the AGENTS managed block (skill list). No hook, permission, trust, identity or model change. Optional, once per machine: run `harness-eval.py trust` and grant trust yourself on Codex, Grok and Muse.', summary: 'Live conformance evals for Claude Code, Codex, Copilot CLI, Grok Build, Antigravity and Muse: ten evals scored from files, hook records and event streams, a receipt per host version, a stale check that costs no model call, and a planted fault for every eval. First receipts show Copilot CLI 1.0.98 ignoring the ownership deny and Antigravity 1.6.6 outside the pack tool vocabulary; the repairs are planned in docs/plans/harness-conformance-hardening.md and are NOT in this revision.' }
+  - { type: changed, area: host-reply-vocabulary-size-limit-and-claims, paths: ['scripts/coord-core.py', 'scripts/pack-apply.py', 'scripts/context-budget.py', 'scripts/prove.py', 'adapters/hooks/dispatch.py', 'adapters/hooks/reread-guard.py', 'adapters/hooks/git-identity-guard.py', 'adapters/hooks/agy.ai-forward-hooks.json', 'adapters/hooks/README.md', 'adapters/antigravity/agy-surface.md', 'adapters/managed-blocks/AGENTS.block.md', 'context-budget.json', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. RE-PASTE the AGENTS managed block (10 KB shorter; same rules, detail in the cited standards). Update the hook scripts and .agents/hooks.json together. An existing Antigravity ownership guard with the shipped matcher gets the current tool names; an edited matcher or command is kept, and no guard is switched on. Then run `harness-eval.py run --record` to see it work on your host versions. `context-budget.py prefix --gate` now fails when AGENTS.md is over 22,000 bytes.', summary: 'Two hosts had no working write guard. Copilot CLI 1.0.98 ignored a deny sent only inside hookSpecificOutput: the reply now carries it at the top level. Antigravity 1.6.5 renamed its file tools: the guards and the parser read the new names, the git-identity guard runs there, and no pack hook approves a shell command. AGENTS.md is under the size Antigravity cuts at. prove.py records claims whose standing is computed from an oracle that was seen to fail. No trust, permission, identity or model change.' }
 ---
 
 ## Changelog — what changed since the last version
@@ -21,6 +21,15 @@ changes:
 So at any moment: the frontmatter `changes` = the latest delta (the refresh guide), and this section = the full rolling history.
 
 ### Prior revisions
+
+<details>
+<summary>Revision 121 — 30 December 2026 — live harness conformance evals (/harness-evals)</summary>
+
+```yaml
+changes:
+  - { type: added, area: harness-conformance-evals, paths: ['commands/harness-evals/', 'adapters/copilot/prompts/harness-evals.prompt.md', 'scripts/harness-eval.py', 'adapters/managed-blocks/AGENTS.block.md', 'context-budget.json', 'OVERVIEW.md', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. Adds the harness-evals skill on every surface and scripts/harness-eval.py; RE-PASTE the AGENTS managed block (skill list). No hook, permission, trust, identity or model change. Optional, once per machine: run `harness-eval.py trust` and grant trust yourself on Codex, Grok and Muse.', summary: 'Live conformance evals for Claude Code, Codex, Copilot CLI, Grok Build, Antigravity and Muse: ten evals scored from files, hook records and event streams, a receipt per host version, a stale check that costs no model call, and a planted fault for every eval. First receipts show Copilot CLI 1.0.98 ignoring the ownership deny and Antigravity 1.6.6 outside the pack tool vocabulary; the repairs are planned in docs/plans/harness-conformance-hardening.md and are NOT in this revision.' }
+```
+</details>
 
 <details>
 <summary>Revision 120 — 19 November 2026 — Antigravity native swarm coordination (--swarm)</summary>
@@ -679,10 +688,10 @@ Antigravity (`agy`) loads root `AGENTS.md` as its primary project rule set and a
 |---|---|
 | `.agents/skills/<name>/` | Whole skill directory (same `SKILL.md` + `reference/` as Claude Code / Grok) |
 | `.agents/skills.json` | Explicit skill manifest pointing to all `.agents/skills/*/SKILL.md` files |
-| `.agents/hooks.json` | PreToolUse re-read guard + PreInvocation session-start marker (`--host agy`) |
+| `.agents/hooks.json` | PreToolUse re-read and git-identity guards + PreInvocation session-start marker (`--host agy`) |
 | `.agents/rules/agy-surface.md` | Path map only (`AGENTS.md` → `.agents/rules/agy-surface.md`). **Never** copy knowledge docs here — Antigravity loads rule files into turn context. |
 
-Knowledge stays at `.claude/knowledge/` (one shared copy), read on-demand via `view_file`. Personas are defined in `.claude/agents/*.md` and can be enacted inline, spawned via `invoke_subagent` (`self`), or declared via `define_subagent`.
+Knowledge stays at `.claude/knowledge/` (one shared copy), read on-demand via `read_file`. Personas are defined in `.claude/agents/*.md` and can be enacted inline, spawned via `invoke_subagent` (`self`), or declared via `define_subagent`.
 
 `pack-doctor.py` reports an Antigravity (`.agents/{skills,hooks,rules}`) surface check.
 
