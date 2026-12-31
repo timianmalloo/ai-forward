@@ -1639,20 +1639,21 @@ def merge_register(ours, theirs, base=None):
     not guess.
     """
     merged, seen, taken = [], set(), set()
-    published = {str(r.get("id")) for r in (base or [])}
+    published = {str(r["id"]) for r in (base or []) if r.get("id")}
     for source_is_ours, row in ([(True, r) for r in ours] + [(False, r) for r in theirs]):
         fp = entry_fingerprint(row)
         if fp in seen:
             continue
         seen.add(fp)
-        eid = str(row.get("id", ""))
-        if base is not None and eid in taken and eid not in published:
-            row = dict(row)
-            scheme = eid.split("-", 1)[0] if "-" in eid else "id"
-            row["id"] = new_id(scheme)
-            row["renumbered_from"] = eid    # provenance: a renumber must leave a trace
-            eid = row["id"]
-        taken.add(eid)
+        eid = str(row.get("id") or "")
+        if eid:  # a row with no id is not a sequence member: it cannot collide and is never renumbered
+            if base is not None and eid in taken and eid not in published:
+                row = dict(row)
+                scheme = eid.split("-", 1)[0] if "-" in eid else "id"
+                row["id"] = new_id(scheme)
+                row["renumbered_from"] = eid    # provenance: a renumber must leave a trace
+                eid = row["id"]
+            taken.add(eid)
         merged.append(row)
     return merged, conservation_lost(ours, theirs, merged)
 
