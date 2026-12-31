@@ -3942,7 +3942,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "64784accd18757a616f565035e8c539171a00124817cf70dc05a5e1284ec5031"
+      "sourceSha256": "c8328f8deae8be1956084d434a21a176785dedc9eedb43a26d47726903f4adba"
     },
     {
       "id": "design-coord-enforcement-phase2",
@@ -10538,7 +10538,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "e1e0e0bde6e17cc732829102bf9ad261194bbf4325de52062bcaf0b370f4be19"
+      "sourceSha256": "d7008aa7097ca1edf2d3ba36149b1bee413ff83f9ff7c3bbc833903a56d07f7b"
     },
     {
       "id": "plan-harness-conformance-hardening",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "c7f801fa2e660f5876da43ff9a7b473c85b13341da284da019503fb1d84c859c"
+  "graphSha256": "87def76869e8a5a5089080d6bd96537a88af552f70d6e64ec32cbca3bbc612fa"
 };

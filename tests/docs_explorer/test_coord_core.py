@@ -9,7 +9,9 @@ Two of these are the point of the exercise and were written to fail first:
       report "free". Written because this architecture's own allocator spike printed
       "COLLISION-FREE" over zero identifiers.
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -19,6 +21,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "pack" / "scripts" / "coord-core.py"
@@ -317,6 +320,81 @@ class WorktreeTests(unittest.TestCase):
         root_worktree, err = self.m.resolve_root(self.wt, None)
         self.assertIsNone(err)
         self.assertEqual(root_primary, root_worktree)
+
+
+class ClaimRaceTests(CoordTestCase):
+    """check, then append, has no lock between: 5 of 60 two-way races told both sessions `granted` (rev 122)."""
+
+    def claim_cli(self, session, rival=None, path="src/x.py"):
+        """`claim` through main(); `rival` runs between this session's check and its append."""
+        append, fired = self.m.append_event, []
+
+        def late(root, event):
+            if rival and not fired:
+                fired.append(1)
+                rival()
+            return append(root, event)
+        out = io.StringIO()
+        env = {"AGENT_SESSION": session, "AGENT_NAME": session, "COORD_ROOT": str(self.root)}
+        cwd = os.getcwd()
+        os.chdir(self.repo)
+        try:
+            with mock.patch.dict(os.environ, env), mock.patch.object(self.m, "append_event", late), \
+                    contextlib.redirect_stdout(out):
+                code = self.m.main(["claim", "--wi", "WI-1", "--path", path])
+        finally:
+            os.chdir(cwd)
+        return code, out.getvalue()
+
+    def setUp(self):
+        super().setUp()
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True, capture_output=True)
+
+    def live(self):
+        return [lease["session"] for lease in self.m.fold(self.m.read_events(self.root)[0], time.time()).values()]
+
+    def test_the_session_that_sees_a_rival_withdraws_and_is_told_to_retry(self):
+        code, text = self.claim_cli("a", rival=lambda: self.claim("b", "src/**"))
+        self.assertEqual(3, code)
+        self.assertNotIn("granted", text)
+        self.assertIn("your claim was withdrawn", text)
+        self.assertIn("claim again", text)
+        self.assertEqual(4, len(text.splitlines()), text)
+        self.assertEqual(["b"], self.live())
+        self.assertEqual("COORD-CLAIM-RACED", self.m.read_decisions(self.root)[-1]["code"])
+
+    def test_after_both_withdraw_nothing_is_held_and_a_retry_is_granted(self):
+        one = self.claim("a", "src/x.py")
+        two = self.claim("b", "src/x.py")
+        self.assertEqual("deny", self.m.settle_claim(self.root, one)["decision"])
+        self.assertEqual("allow", self.m.settle_claim(self.root, two)["decision"])
+        self.release("b", "src/x.py")
+        self.assertEqual([], self.live())
+        self.assertEqual(0, self.claim_cli("a")[0])
+
+    def test_a_disjoint_rival_costs_nothing(self):
+        code, text = self.claim_cli("a", rival=lambda: self.claim("b", "docs/**"))
+        self.assertEqual(0, code, text)
+        self.assertIn("granted", text)
+
+    def test_a_record_that_cannot_be_read_grants_nothing(self):
+        def tear():
+            (self.root / "log" / "b.jsonl").write_text("{torn\n", encoding="utf-8")
+        code, text = self.claim_cli("a", rival=tear)
+        self.assertEqual(4, code)
+        self.assertNotIn("granted", text)
+
+    def test_real_processes_never_both_get_the_lease(self):
+        env = dict(os.environ)
+        env.pop("COORD_ROOT", None)
+        for number in range(6):
+            procs = [subprocess.Popen(
+                [sys.executable, str(SCRIPT), "claim", "--wi", "W", "--path", "race/{}.py".format(number)],
+                cwd=str(self.repo), env=dict(env, AGENT_SESSION=who, AGENT_NAME=who),
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for who in "abc"]
+            said = [proc.communicate(timeout=60)[0] for proc in procs]
+            self.assertEqual({0, 3} | {p.returncode for p in procs}, {0, 3}, said)
+            self.assertLessEqual(sum(text.startswith("granted") for text in said), 1, said)
 
 
 class RenderTests(CoordTestCase):
