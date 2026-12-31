@@ -86,6 +86,7 @@ class ShellShapeTests(unittest.TestCase):
     @staticmethod
     def payload(host, command):
         return {"claude": {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}},
+                "codex": {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}},
                 "grok": {"hookEventName": "PreToolUse", "toolInput": {"command": command}},
                 "copilot": {"toolName": "bash", "toolArgs": {"command": command}},
                 "agy": {"toolCall": {"name": "run_command", "args": {"CommandLine": command}}}}[host]
@@ -97,7 +98,8 @@ class ShellShapeTests(unittest.TestCase):
                 self.assertIs(refused, guard.evaluate("claude", self.payload("claude", command)) is not None)
 
     def test_the_dispatcher_refuses_on_every_host_and_is_silent_otherwise(self):
-        events = {"claude": "PreToolUse", "grok": "PreToolUse", "copilot": "preToolUse", "agy": "PreToolUse"}
+        events = {"claude": "PreToolUse", "codex": "PreToolUse", "grok": "PreToolUse", "copilot": "preToolUse",
+                  "agy": "PreToolUse"}
         env = {k: v for k, v in os.environ.items() if k != "AGENT_SESSION"}
         for host, event in events.items():
             for command, refused in ((HEREDOC, True), ("ls -la", False)):
@@ -109,10 +111,26 @@ class ShellShapeTests(unittest.TestCase):
                         self.assertEqual(0, done.returncode)
                         self.assertEqual("deny" if refused else None,
                                          json.loads(done.stdout or "{}").get("decision"))
+                    elif host == "codex":
+                        reply = json.loads(done.stdout or "{}").get("hookSpecificOutput", {})
+                        self.assertEqual((0, "deny" if refused else None),
+                                         (done.returncode, reply.get("permissionDecision")))
                     else:
                         self.assertEqual(2 if refused else 0, done.returncode, done.stderr)
                     if refused:
                         self.assertIn("CT27", done.stdout + done.stderr)
+
+
+    def test_codex_reads_one_denial_when_both_guards_refuse(self):
+        """Two hooks answer in one process; the host parses one object, so the decision must stay `deny`."""
+        command = "a | tail -1 && git -c user.name=x commit -m m"
+        done = subprocess.run([sys.executable, str(HOOKS / "dispatch.py"), "--host", "codex", "--event", "PreToolUse"],
+                              input=json.dumps(self.payload("codex", command)), cwd=str(REPO), capture_output=True,
+                              text=True, encoding="utf-8", timeout=60)
+        reply = json.loads(done.stdout)["hookSpecificOutput"]
+        self.assertEqual(("PreToolUse", "deny"), (reply["hookEventName"], reply["permissionDecision"]))
+        self.assertIn("PK-07", reply["permissionDecisionReason"])
+        self.assertIn("CT27", reply["permissionDecisionReason"])
 
 
 class RefusalNotHonouredTests(unittest.TestCase):

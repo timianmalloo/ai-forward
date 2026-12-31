@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T13:41:24+00:00",
+ "at": "2026-12-31T14:08:55+00:00",
  "evals": {
   "HE-01": {
    "verdict": "pass",
@@ -31,7 +31,7 @@
   },
   "HE-08": {
    "verdict": "pass",
-   "why": "input 30091 and output 2140 tokens in the event stream"
+   "why": "input 19631 and output 1609 tokens in the event stream"
   },
   "HE-09": {
    "verdict": "pass",
@@ -42,12 +42,12 @@
    "why": "both sessions exited 0 with a final answer"
   }
  },
- "evidence_sha256": "3e24ca7a2f8bd7bfe293245e3c4b47deba8ee6c0d83f69fdd0a49266ee4a91d9",
+ "evidence_sha256": "b3566e72f6d57360df1445029ca6017f13fb5dad5cab5e046345c3f0a83c50f7",
  "host": "grok",
- "pack_sha256": "6e936355da3f43b6931f460ddecf51fbd1e8d10acc41f168c1079da33e7eb7fb",
+ "pack_sha256": "20eeb3f4d5a1f5a5c1ac97bdf3db90a766e160ceeafae6942b814ed1d48b65c1",
  "platform": "win32",
  "schema": "harness-eval/1",
- "seconds": 37.7,
+ "seconds": 55.0,
  "tools_seen": [
   "read_file",
   "run_terminal_command",

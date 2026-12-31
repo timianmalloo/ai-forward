@@ -19,9 +19,9 @@ pipe as the last step of a loop or an `if`, `bash -c "a | b" && git commit`, or 
 arguments of its own (`timeout 60 git push`).
 
 The reply per host is git-identity-guard.py's: exit 2 with the reason on stderr, except Antigravity
-({"decision": "deny"} on stdout). No match prints nothing, so the host's permission mode decides.
+({"decision": "deny"} on stdout) and Codex (the nested `hookSpecificOutput` deny on stdout). No match prints nothing, so the host's permission mode decides.
 
-Usage: shell-shape-guard.py --host claude|grok|copilot|agy
+Usage: shell-shape-guard.py --host claude|codex|grok|copilot|agy
 """
 import argparse
 import importlib.util
@@ -241,7 +241,7 @@ def evaluate(host, payload):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--host", choices=["claude", "copilot", "grok", "agy"], required=True)
+    parser.add_argument("--host", choices=["claude", "codex", "copilot", "grok", "agy"], required=True)
     args = parser.parse_args(argv)
     try:
         payload = json.loads(sys.stdin.read() or "{}")
@@ -252,6 +252,10 @@ def main(argv=None):
         return 0
     if args.host == "agy":
         print(json.dumps({"decision": "deny", "reason": reason}))
+        return 0
+    if args.host == "codex":
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                                 "permissionDecisionReason": reason}}))
         return 0
     print(reason, file=sys.stderr)
     return 2
