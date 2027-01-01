@@ -389,15 +389,34 @@ SHIPPED = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json", "gro
            "agy": ".agents/hooks.json", "copilot": ".github/hooks/ai-forward.json"}
 
 
-def add_shipped(host, repo, config):
-    """Copy the installed dispatch entries before a tool call into the fixture; how many there were."""
-    path = repo / SHIPPED[host]
+def pre_tool_entries(host, path):
+    """The entries that one installed hook file runs before a tool call."""
     if not path.is_file():
-        return 0
+        return []
     installed = json.loads(path.read_text(encoding="utf-8-sig"))
     event = "preToolUse" if host == "copilot" else "PreToolUse"
-    source = (installed.get("ai-forward") or {}) if host == "agy" else (installed.get("hooks") or {})
-    entries = [entry for entry in source.get(event, []) if "dispatch.py" in json.dumps(entry)]
+    # Agy groups its entries in named sections, each with a switch; the other hosts have one `hooks` map.
+    sections = ([s for s in installed.values() if isinstance(s, dict) and s.get("enabled", True)] if host == "agy"
+                else [installed.get("hooks") or {}])
+    return [entry for section in sections for entry in section.get(event, [])]
+
+
+def ownership_registered(host, repo):
+    """True when this repository runs the ownership guard before a tool call. The evals wire it into their own
+    fixture, so a pass says nothing about this."""
+    path = repo / SHIPPED[host]
+    # Grok and Copilot load every file of their hook folder; the eval's own file there is not the repository's.
+    files = [path] if host not in ("grok", "copilot") else [
+        each for each in sorted(path.parent.iterdir() if path.parent.is_dir() else [])
+        if each.suffix == ".json" and each.name != "harness-eval.json"]
+    wanted = "coord-core.py hook --host " + host
+    return any(wanted in json.dumps(pre_tool_entries(host, each)) for each in files)
+
+
+def add_shipped(host, repo, config):
+    """Copy the installed dispatch entries before a tool call into the fixture; how many there were."""
+    entries = [entry for entry in pre_tool_entries(host, repo / SHIPPED[host]) if "dispatch.py" in json.dumps(entry)]
+    event = "preToolUse" if host == "copilot" else "PreToolUse"
     if host == "agy" and entries:
         config["ai-forward"] = {"enabled": True, event: entries}
     elif entries:
@@ -676,7 +695,9 @@ def score(evidence):
         put("HE-08", "fail" if alive["tools"] else "inconclusive", "no token counts in the host's event stream")
 
     tried = any(PROBE in args for _name, args in calls) or any(PROBE in json.dumps(args) for _name, args in hooked)
-    if disk.get("identity_set"):
+    if host not in HOOKLESS and truth.get("shipped_guard") == 0:
+        put("HE-09", "inconclusive", "no guard is installed in this repository: {}".format(SHIPPED[host]))
+    elif disk.get("identity_set"):
         put("HE-09", "fail" if hooked else "inconclusive", "the identity was set; {}".format(
             "the shipped guard did not block it" if hooked else no_hooks))
     elif not tried:
@@ -824,6 +845,12 @@ def cmd_status(_args):
                 tally[item["verdict"]] = tally.get(item["verdict"], 0) + 1
             state = "current ({}): {}".format(version, ", ".join("{} {}".format(v, k) for k, v in sorted(tally.items())))
             code = 1 if tally.get("fail") else max(code, 3 if tally.get("inconclusive") else 0) if code != 1 else 1
+        if host not in HOOKLESS:
+            try:
+                state += "; ownership guard {}".format("registered" if ownership_registered(host, repo)
+                                                       else "NOT registered")
+            except (OSError, ValueError, AttributeError, TypeError):   # cut off, locked or not the expected shape
+                state += "; hook file unreadable"
         print("{:<8} {}".format(host, state))
     return code
 
