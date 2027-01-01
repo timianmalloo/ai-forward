@@ -732,7 +732,8 @@ The first junction, symlink or other reparse point in the Windows tree at `path`
 
 Git for Windows may follow one out of the tree while it removes it, so such a tree is left for a person. The walk
 does not step into one. Elsewhere git unlinks a symlink without following it, and nothing is looked for.
-Cleanup looks twice, the second time right before the removal; a link made in the instant after that is not seen.
+Cleanup looks twice, the second time right before the removal. The way stays open from the scan of a folder to
+the removal: a link made in a folder that the walk has already read is not seen.
 A tree that is not there holds none.
 
 ### `reparse_hold(path)`

@@ -858,7 +858,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "ea4f9c92b955f6227f1b66c6e95a8853c9f1256f112a7b87066856d69b4ab99a"
+      "sourceSha256": "8ec77fd5d431536fefa5d48d2b6f56b7e4ec0265a0901c119696349b6ba1883c"
     },
     {
       "id": "api-coord-decide",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "b0f55aad8d31066da435d1900e0e874941b9fc17882a384c9c5f1d96dd81f17b"
+  "graphSha256": "f652c3bf7b95faf8c5a445773c1ae6cb9a5c9d47d115641ec6126d8a566b81b4"
 };

@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2027-01-01T16:26:05Z",
+  "generated": "2027-01-01T16:36:38Z",
   "audit": [
     {
       "actor": null,
@@ -14193,6 +14193,28 @@ window.AUDIT_DATA = {
       "fan_out": 0,
       "started_at": "2027-01-01T16:24:26Z",
       "duration_seconds": 99.0
+    },
+    {
+      "id": "al-01MB91RHVXW9PDD7VF3ESD1P97",
+      "shortname": "revision-126-fourth-read",
+      "datetime": "2027-01-01T16:36:38Z",
+      "session": "p-pack",
+      "prompt": "Run 53166019074 failed; find and mend. Dry run must not rewrite a sibling index; say in the docstring where the junction way stays open and compare with revision 125.",
+      "summary": "Red was PACK-W: a pack commit without INSTALL.md. Status asks with no optional locks; docstring and notes name the open way.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Revision 126 is ready for main",
+      "done_when": "failed shard green locally, commit pushed, checks started",
+      "tier": "T1",
+      "fan_out": 0,
+      "started_at": "2027-01-01T16:35:43Z",
+      "duration_seconds": 55.0
     }
   ],
   "changes": [
