@@ -3400,60 +3400,26 @@ def base_commit(cwd, repo, base):
     return out.strip(), None
 
 
-def _require_plain_chain(root, directory):
-    """Raise unless every folder from `directory` up to `root` is, now, a folder and no reparse point."""
-    for each in (directory, *directory.parents):
-        info = each.lstat()
-        if not stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-            raise OSError("junction cleanup directory changed during the walk")
-        if each == root:
-            return
+def first_reparse_point(path):
+    """The first junction, symlink or other reparse point in the Windows tree at `path`, else None.
 
-
-def unlink_inward_junctions(path):
-    """Unlink NTFS directory junctions under an approved root, without walking any reparse point.
-
-    Each folder from the root down is looked at, without following it, before the step into it, after its listing and
-    again before each unlink. Not closed: Python on Windows has no handle-relative listing or rmdir, so a folder that
-    becomes a junction between the last look and the call after it is not seen, nor is one that is swapped back before
-    the next look. The only removal is rmdir, which takes a link or an empty folder and never a folder's content.
+    Git for Windows may follow one out of the tree while it removes it, so such a tree is left for a person. The walk
+    does not step into one. Elsewhere git unlinks a symlink without following it, and nothing is looked for.
     """
     if os.name != "nt":
-        return 0
-    root = Path(path)
-    try:
-        info = root.lstat()
-    except FileNotFoundError:
-        return 0
-    if not stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-        raise OSError("junction cleanup root must be a plain directory")
-    root = root.resolve(strict=True)
-    pending = [root]
-    removed = 0
+        return None
+    pending = [Path(path)]
+    if os.lstat(path).st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        return pending[0]
     while pending:
-        directory = pending.pop()
-        _require_plain_chain(root, directory)
-        with os.scandir(directory) as entries:
-            names = [entry.name for entry in entries]
-        for name in names:
-            _require_plain_chain(root, directory)   # the names are this folder's only while it is still plain
-            candidate = directory / name
-            info = candidate.lstat()
-            if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-                if info.st_reparse_tag != stat.IO_REPARSE_TAG_MOUNT_POINT:
-                    continue
-                # Resolving the junction entry gives the same path spelling as the root,
-                # including for a dangling junction with a missing final component.
-                target = candidate.resolve()
-                if target == root or root in target.parents:   # Path.is_relative_to needs Python 3.9
-                    _require_plain_chain(root, directory)
-                    if candidate.lstat().st_reparse_tag != stat.IO_REPARSE_TAG_MOUNT_POINT:
-                        raise OSError("junction cleanup entry changed during the walk")
-                    candidate.rmdir()  # Remove the link itself. Never use recursive deletion here.
-                    removed += 1
-            elif stat.S_ISDIR(info.st_mode):
-                pending.append(candidate)
-    return removed
+        with os.scandir(pending.pop()) as entries:
+            for entry in entries:
+                info = entry.stat(follow_symlinks=False)
+                if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    return Path(entry.path)
+                if stat.S_ISDIR(info.st_mode):
+                    pending.append(Path(entry.path))
+    return None
 
 
 def classify_removals(attempts, after, exists=os.path.isdir):
@@ -3612,6 +3578,15 @@ def cmd_worktree(root, repo, action, cwd, now, session=None, agent=None,
     for record in records:
         safe, reason = worktree_safety(record, primary, cwd, live_keys, index,
                                        include_unmerged=include_unmerged)
+        if safe:
+            try:
+                found = first_reparse_point(record.get("path", ""))
+            except OSError as exc:
+                safe, reason = False, "could not look for reparse points: {}".format(_safe(str(exc), 160))
+            else:
+                if found:
+                    safe, reason = False, "holds a reparse point, remove it yourself first: {}".format(
+                        _safe(str(found), 200))
         verdicts.append((record, safe, reason))
 
     if action == "list":
@@ -3664,20 +3639,11 @@ def cmd_worktree(root, repo, action, cwd, now, session=None, agent=None,
         return 0
     attempts = []
     for record, _why in removable:
-        path = record.get("path", "")
         # No `--force`: cleanup only reaches here for a tree it measured clean INCLUDING
         # untracked files, so git's own refusal of an unclean tree is a second floor under
         # ours, not an obstacle. It also keeps `--force` out of every git argv in this file
         # (spec-leader-designation US-9: `--force` silently overrides `--force-with-lease`).
-        # The approved tree can hold ignored junctions that Git for Windows leaves behind.
-        try:
-            junctions = unlink_inward_junctions(path)
-        except OSError as exc:
-            err = "junction cleanup refused: {}".format(exc)
-        else:
-            if junctions:
-                print("  UNLINKED {} inward junction(s)".format(junctions))
-            out, err = _git(repo, "worktree", "remove", path)
+        out, err = _git(repo, "worktree", "remove", record.get("path", ""))
         attempts.append((record, err))
         if err:
             print("  FAILED  {}: {}".format(_safe(record.get("path", "?"), 140), _safe(err, 160)))

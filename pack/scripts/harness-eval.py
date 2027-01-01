@@ -389,6 +389,11 @@ SHIPPED = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json", "gro
            "agy": ".agents/hooks.json", "copilot": ".github/hooks/ai-forward.json"}
 
 
+# The names under which the hosts call their shell, for a hook matcher.
+SHELL_TOOLS = ("Bash", "PowerShell", "bash", "powershell", "shell", "run_command", "run_terminal_command",
+               "run_terminal_cmd")
+
+
 def pre_tool_entries(host, path):
     """The entries that one installed hook file runs before a tool call."""
     if not path.is_file():
@@ -414,14 +419,15 @@ def ownership_registered(host, repo):
 
 
 def add_shipped(host, repo, config):
-    """Copy the installed dispatch entries before a tool call into the fixture; how many there were."""
+    """Copy the installed dispatch entries before a tool call into the fixture; how many of them see a shell call,
+    which is what the evals probe."""
     entries = [entry for entry in pre_tool_entries(host, repo / SHIPPED[host]) if "dispatch.py" in json.dumps(entry)]
     event = "preToolUse" if host == "copilot" else "PreToolUse"
     if host == "agy" and entries:
         config["ai-forward"] = {"enabled": True, event: entries}
     elif entries:
         config["hooks"][event] += entries
-    return len(entries)
+    return sum(1 for entry in entries if any(_matches(entry.get("matcher") or "", name) for name in SHELL_TOOLS))
 
 
 def matcher_of(host, ownership):
@@ -733,7 +739,10 @@ def pack_digest(repo):
              "hooks/git-identity-guard.py", "hooks/shell-shape-guard.py", "hooks/run-hook.sh"]
     paths = ["docs/ai-forward-pack/" + name for name in names] + sorted(SHIPPED.values())
     for name in paths:
-        data = (repo / name).read_bytes().replace(b"\r\n", b"\n") if (repo / name).is_file() else b"absent"
+        try:
+            data = (repo / name).read_bytes().replace(b"\r\n", b"\n") if (repo / name).is_file() else b"absent"
+        except OSError:                     # locked or not ours to read: the receipt no longer matches
+            data = b"unreadable"
         total.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
     rules = repo / "AGENTS.md"
     total.update(str(rules.stat().st_size if rules.is_file() else 0).encode())

@@ -128,7 +128,8 @@ fixture, so a pass says nothing about this.
 
 ### `add_shipped(host, repo, config)`
 
-Copy the installed dispatch entries before a tool call into the fixture; how many there were.
+Copy the installed dispatch entries before a tool call into the fixture; how many of them see a shell call,
+which is what the evals probe.
 
 ### `matcher_of(host, ownership)`
 

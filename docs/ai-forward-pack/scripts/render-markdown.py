@@ -190,13 +190,18 @@ def render_document(source, title=None):
     )
 
 
-def write_atomic(path, content):
+def write_atomic(path, content, still=None):
+    """False, and nothing replaced, when `still()` is false after the content is staged beside `path`."""
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(content)
+        if still and not still():
+            os.unlink(temporary)
+            return False
         os.replace(temporary, path)
+        return True
     except Exception:
         try:
             os.unlink(temporary)
@@ -206,12 +211,11 @@ def write_atomic(path, content):
 
 
 def write_page(path, content, force):
-    """False when the file at `path` is not this renderer's. Without `force` the page is created exclusively, or
-    rewritten through the one handle that its mark was read from, so a file that takes the name meanwhile is not
-    written. That rewrite is not atomic: a run that is stopped inside it leaves a part page; run it again."""
+    """False when the file at `path` is not this renderer's. Without `force` a new page is created exclusively. A page
+    that carries the mark is replaced by a staged sibling after its mark is read once more. There is no lock: a second
+    writer within the instant between that read and the replace is overwritten."""
     if force:
-        write_atomic(path, content)
-        return True
+        return write_atomic(path, content)
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with open(path, "x", encoding="utf-8", newline="\n") as stream:
@@ -219,13 +223,11 @@ def write_page(path, content, force):
         return True
     except FileExistsError:
         pass
-    with open(path, "r+b") as stream:
-        if not RENDERED_PAGE.match(stream.read().decode("utf-8", "replace").replace("\r\n", "\n")):
-            return False
-        stream.seek(0)
-        stream.write(content.encode("utf-8"))
-        stream.truncate()
-    return True
+
+    def marked():
+        return bool(RENDERED_PAGE.match(path.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")))
+
+    return marked() and write_atomic(path, content, still=marked)
 
 
 def main(argv=None):

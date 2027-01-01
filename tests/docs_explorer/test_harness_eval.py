@@ -149,6 +149,40 @@ class HarnessEvalTests(unittest.TestCase):
         self.assertIn("hook file unreadable", lines["claude"])
         self.assertIn("ownership guard NOT registered", lines["codex"])
 
+    def test_a_dispatcher_that_skips_the_shell_is_not_an_installed_guard(self):
+        repo = self.tmp / "repo"
+        (repo / ".claude").mkdir(parents=True)
+        command = {"type": "command", "command": "run-hook.sh dispatch.py --host claude --event PreToolUse"}
+        for matcher, want in (("Read", 0), ("Read|Bash", 1), (None, 1)):
+            entry = {"hooks": [command]} if matcher is None else {"matcher": matcher, "hooks": [command]}
+            (repo / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [entry]}}),
+                                                            encoding="utf-8")
+            self.assertEqual(want, self.m.add_shipped("claude", repo, {"hooks": {"PreToolUse": []}}), matcher)
+
+    def test_status_goes_on_when_a_hook_file_cannot_be_opened(self):
+        repo = self.tmp / "repo"
+        (repo / ".claude").mkdir(parents=True)
+        locked = repo / ".claude" / "settings.json"
+        locked.write_text("{}", encoding="utf-8")
+        real_bytes, real_text = Path.read_bytes, Path.read_text
+
+        def refuse(real):
+            def read(path, *args, **kwargs):
+                if path == locked:
+                    raise PermissionError("locked")
+                return real(path, *args, **kwargs)
+            return read
+
+        self.m.record(repo, self.m.score(self.m.planted(self.tmp)), self.tmp)
+        with mock.patch.object(Path, "read_bytes", refuse(real_bytes)), \
+                mock.patch.object(Path, "read_text", refuse(real_text)), \
+                mock.patch.object(self.m, "repo_root", return_value=repo), \
+                mock.patch.object(self.m, "version_of", return_value="0.0.0"):
+            text = self.quiet(self.m.cmd_status, None)[1]
+        lines = {line.split()[0]: line for line in text.splitlines()}
+        self.assertIn("hook file unreadable", lines["claude"])
+        self.assertIn("ownership guard NOT registered", lines["codex"])
+
     def test_status_says_whether_the_ownership_guard_is_registered(self):
         repo = self.tmp / "repo"
 

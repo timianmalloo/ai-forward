@@ -124,6 +124,37 @@ title: Hidden metadata
         self.assertIn(b"<h1>P</h1>", page)
         self.assertTrue(page.endswith(b"</html>\n"))
 
+    def rendered_page(self):
+        source = self.root / "proposal.md"
+        source.write_text("# Proposal\n", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, self.module.main([str(source)]))
+        source.write_text("# Changed\n", encoding="utf-8")
+        return source, self.root / "proposal.html"
+
+    def test_Cli_APageThatChangesBeforeTheReplace_IsNotOverwritten(self):
+        source, output = self.rendered_page()
+        stage = self.module.tempfile.mkstemp
+
+        def stage_while_another_writes(*args, **kwargs):
+            output.write_text("<p>authored meanwhile</p>", encoding="utf-8")
+            return stage(*args, **kwargs)
+
+        with mock.patch.object(self.module.tempfile, "mkstemp", stage_while_another_writes), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(3, self.module.main([str(source)]))
+        self.assertEqual("<p>authored meanwhile</p>", output.read_text(encoding="utf-8"))
+        self.assertEqual([], list(self.root.glob(".proposal.html.*")))
+
+    def test_Cli_AStoppedReRender_KeepsTheOldPage(self):
+        source, output = self.rendered_page()
+        old = output.read_bytes()
+        with mock.patch.object(self.module.os, "replace", side_effect=OSError("stopped")), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(1, self.module.main([str(source)]))
+        self.assertEqual(old, output.read_bytes())
+        self.assertEqual([], list(self.root.glob(".proposal.html.*")))
+
 
 if __name__ == "__main__":
     unittest.main()
