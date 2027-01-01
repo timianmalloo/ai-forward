@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2026-12-31T15:43:07Z",
+  "generated": "2027-01-01T16:01:09Z",
   "audit": [
     {
       "actor": null,
@@ -14105,6 +14105,50 @@ window.AUDIT_DATA = {
       "done_when": "Tests and gates pass, live receipts are current, merged to main.",
       "tier": "T1",
       "fan_out": 0
+    },
+    {
+      "id": "al-01MB8Z2XKV98JMW65NSHQM8X0D",
+      "shortname": "revision-126-verify",
+      "datetime": "2027-01-01T15:49:52Z",
+      "session": "p-pack",
+      "prompt": "Track p-pack: merge main into cfd-workbench/tool-improvements, run the unrun tests, the browser test and verify-bundle, and mend two harness-eval findings.",
+      "summary": "Merged main. HE-09 says when no guard is installed; harness-eval status says whether the ownership guard is registered. Full test run 1875 passed, 8 plus 5 failed; each passed on rerun or also fails on main. Browser test 264 passed on the rerun.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Our fixes are ready as revision 126",
+      "done_when": "all green, or each red has a cause that is not ours with proof from main",
+      "tier": "T1",
+      "fan_out": 0,
+      "started_at": "2027-01-01T13:36:57Z",
+      "duration_seconds": 7975.0
+    },
+    {
+      "id": "al-01MB8ZQJRFF1V9K4X8NSH0CMN7",
+      "shortname": "revision-126-reader-findings",
+      "datetime": "2027-01-01T16:01:09Z",
+      "session": "p-pack",
+      "prompt": "The reader blocked 76180e5: mend the findings red first, then put revision 126 on a linear branch from main and start its checks.",
+      "summary": "Nine tests red, then 180 passed in the touched test files. Cleanup, renderer mark, HE-09, status, Python 3.8, headroom and ruling numbers mended.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Revision 126 is ready for main",
+      "done_when": "linear branch pushed with the same tree and its checks started",
+      "tier": "T1",
+      "fan_out": 0,
+      "started_at": "2027-01-01T15:55:51Z",
+      "duration_seconds": 318.0
     }
   ],
   "changes": [
