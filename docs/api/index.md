@@ -54,7 +54,7 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`prompt-compile.py`](prompt-compile.md) | 22 | 7 | 4 | prompt-compile.py - the compile stage: a logged raw prompt -> a gated, harness-rendered prompt. |
 | [`prompt-log.py`](prompt-log.md) | 18 | 7 | 8 | prompt-log.py — the fast prompt-reuse lens over the project's audit log. |
 | [`prove.py`](prove.md) | 21 | 9 | 5 | prove.py - one claim, one row; its standing is computed, never typed (stdlib only). |
-| [`render-markdown.py`](render-markdown.md) | 5 | 1 | — | Render a human-facing Markdown artifact as a self-contained HTML companion. |
+| [`render-markdown.py`](render-markdown.md) | 5 | 2 | — | Render a human-facing Markdown artifact as a self-contained HTML companion. |
 | [`repo_identity.py`](repo_identity.md) | 1 | 1 | — | repo_identity.py - the canonical project name, in ONE place (class PACK-P). |
 | [`run-verify-gates.py`](run-verify-gates.md) | 5 | 3 | — | run-verify-gates.py - every verify-*.py gate, one exit status, no pipe. |
 | [`scrub.py`](scrub.md) | 2 | 2 | — | scrub.py — first-pass PII/secret redaction for Markdown (deployable). |
@@ -72,5 +72,5 @@ with no docstring is listed as a **coverage gap** rather than described from gue
 | [`visual-assets-setup.py`](visual-assets-setup.md) | 12 | 5 | — | visual-assets-setup.py - wire up a generation backend for UI visual assets (AI-Forward). |
 | [`xaml-token-lint.py`](xaml-token-lint.md) | 9 | 0 | — | xaml-token-lint.py — first-slice token linter for XAML/native UI markup. |
 
-**Total** — 679 public functions across 48 modules, **327 documented (48%)**.
+**Total** — 679 public functions across 48 modules, **328 documented (48%)**.
 

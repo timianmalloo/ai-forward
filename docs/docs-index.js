@@ -858,7 +858,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "8bf4d08107db7d219ea03e6247b04d216e59a0bd4f81f71e84c9fbd9b5f99f40"
+      "sourceSha256": "29e8929815cb8ff360d3e8b1133b6be974ea2bfb3abc36ca5a5093827e8efae1"
     },
     {
       "id": "api-coord-decide",
@@ -1233,7 +1233,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "c69c8874124063a765e63271a25b6b4ff3ba477697aab19ece3d13f474b7ace9"
+      "sourceSha256": "165ad20f43a5efa2b0f7b092cd53959ddcad759e5f4e236563c3bb320eb0bcee"
     },
     {
       "id": "api-index",
@@ -1259,7 +1259,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "477fa50e33dacfa25f0e2070fcaab1cda91c6dc58faa6223ff4b489c644178be"
+      "sourceSha256": "0f38c80eb9e05060cbb8a341309afc8f16fe640cd5c4c11e6a0eb07a45aa7338"
     },
     {
       "id": "api-marker-lint",
@@ -1509,7 +1509,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "762014ec328c3ca6c34a0c25d1704f9ec496b09bed8d8c06172e865cad4884d0"
+      "sourceSha256": "488a59cf6f7f17e14141f11262727d6cf1799995cd9ea1d2c97219f2f73a8837"
     },
     {
       "id": "api-repo_identity",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "2e3874b6e2b12aec579c21d089644ed5af24fd87a7df6d95682319e0d60b08a4"
+  "graphSha256": "df2abe57ee0c5b0551872e8c9318099e4a3eddc352f255477ee2ec96667356fe"
 };

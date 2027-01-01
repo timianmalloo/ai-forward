@@ -726,14 +726,12 @@ as broken. A tool that silently bases work on the wrong commit will be believed.
 
 Returns (sha, None) or (None, message).
 
-### `unlink_inward_junctions(path)`
+### `first_reparse_point(path)`
 
-Unlink NTFS directory junctions under an approved root, without walking any reparse point.
+The first junction, symlink or other reparse point in the Windows tree at `path`, else None.
 
-Each folder from the root down is looked at, without following it, before the step into it, after its listing and
-again before each unlink. Not closed: Python on Windows has no handle-relative listing or rmdir, so a folder that
-becomes a junction between the last look and the call after it is not seen, nor is one that is swapped back before
-the next look. The only removal is rmdir, which takes a link or an empty folder and never a folder's content.
+Git for Windows may follow one out of the tree while it removes it, so such a tree is left for a person. The walk
+does not step into one. Elsewhere git unlinks a symlink without following it, and nothing is looked for.
 
 ### `classify_removals(attempts, after, exists=…)`
 
