@@ -5,6 +5,7 @@ import argparse
 import html
 import os
 import re
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -197,6 +198,10 @@ def write_atomic(path, content, still=None):
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(content)
+        if path.exists():   # the staged file is private (0600); the page keeps the mode of the one it replaces
+            mode = stat.S_IMODE(path.stat().st_mode)
+            if os.name != "nt" or mode & stat.S_IWRITE:   # a read-only staged file could not be removed on Windows
+                os.chmod(temporary, mode)
         if still and not still():
             os.unlink(temporary)
             return False

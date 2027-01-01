@@ -153,7 +153,7 @@ class HarnessEvalTests(unittest.TestCase):
         repo = self.tmp / "repo"
         (repo / ".claude").mkdir(parents=True)
         command = {"type": "command", "command": "run-hook.sh dispatch.py --host claude --event PreToolUse"}
-        for matcher, want in (("Read", 0), ("Read|Bash", 1), (None, 1)):
+        for matcher, want in (("Read", 0), ("run_command", 0), ("Read|Bash", 1), (None, 1)):
             entry = {"hooks": [command]} if matcher is None else {"matcher": matcher, "hooks": [command]}
             (repo / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"PreToolUse": [entry]}}),
                                                             encoding="utf-8")

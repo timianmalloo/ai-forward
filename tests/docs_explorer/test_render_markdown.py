@@ -1,6 +1,8 @@
 import contextlib
 import importlib.util
 import io
+import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -154,6 +156,17 @@ title: Hidden metadata
             self.assertEqual(1, self.module.main([str(source)]))
         self.assertEqual(old, output.read_bytes())
         self.assertEqual([], list(self.root.glob(".proposal.html.*")))
+
+    def test_Cli_AReRender_KeepsTheModeOfThePage(self):
+        source, output = self.rendered_page()
+        if os.name != "nt":
+            os.chmod(output, 0o644)
+        mode = stat.S_IMODE(output.stat().st_mode)
+        with mock.patch.object(self.module.os, "chmod", wraps=os.chmod) as set_mode, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, self.module.main([str(source)]))
+        self.assertEqual([mode], [call.args[1] for call in set_mode.call_args_list])
+        self.assertEqual(mode, stat.S_IMODE(output.stat().st_mode))
 
 
 if __name__ == "__main__":
