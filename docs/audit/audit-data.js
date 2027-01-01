@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2027-01-01T15:49:52Z",
+  "generated": "2027-01-01T16:01:09Z",
   "audit": [
     {
       "actor": null,
@@ -14127,6 +14127,28 @@ window.AUDIT_DATA = {
       "fan_out": 0,
       "started_at": "2027-01-01T13:36:57Z",
       "duration_seconds": 7975.0
+    },
+    {
+      "id": "al-01MB8ZQJRFF1V9K4X8NSH0CMN7",
+      "shortname": "revision-126-reader-findings",
+      "datetime": "2027-01-01T16:01:09Z",
+      "session": "p-pack",
+      "prompt": "The reader blocked 76180e5: mend the findings red first, then put revision 126 on a linear branch from main and start its checks.",
+      "summary": "Nine tests red, then 180 passed in the touched test files. Cleanup, renderer mark, HE-09, status, Python 3.8, headroom and ruling numbers mended.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Revision 126 is ready for main",
+      "done_when": "linear branch pushed with the same tree and its checks started",
+      "tier": "T1",
+      "fan_out": 0,
+      "started_at": "2027-01-01T15:55:51Z",
+      "duration_seconds": 318.0
     }
   ],
   "changes": [
