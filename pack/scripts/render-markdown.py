@@ -169,6 +169,14 @@ def render_markdown(text):
     return "\n".join(output)
 
 
+RENDERED_MARKER = "<div class=\"source\">Rendered from "
+# The mark counts only where render_document puts it: after the head, as the first thing in <main>.
+RENDERED_PAGE = re.compile(
+    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+    '(?:<meta name="viewport" content="width=device-width,initial-scale=1">)?'
+    '<title>[^<]*</title><style>[^<]*</style></head><body><main>' + re.escape(RENDERED_MARKER))
+
+
 def render_document(source, title=None):
     text = source.read_text(encoding="utf-8")
     document_title = title or source.stem.replace("-", " ").replace("_", " ").title()
@@ -177,7 +185,7 @@ def render_document(source, title=None):
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         f"<title>{html.escape(document_title)}</title><style>{STYLE}</style></head>"
-        f"<body><main><div class=\"source\">Rendered from {html.escape(source.name)}</div>"
+        f"<body><main>{RENDERED_MARKER}{html.escape(source.name)}</div>"
         f"{body}</main></body></html>\n"
     )
 
@@ -197,20 +205,48 @@ def write_atomic(path, content):
         raise
 
 
+def write_page(path, content, force):
+    """False when the file at `path` is not this renderer's. Without `force` the page is created exclusively, or
+    rewritten through the one handle that its mark was read from, so a file that takes the name meanwhile is not
+    written. That rewrite is not atomic: a run that is stopped inside it leaves a part page; run it again."""
+    if force:
+        write_atomic(path, content)
+        return True
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(path, "x", encoding="utf-8", newline="\n") as stream:
+            stream.write(content)
+        return True
+    except FileExistsError:
+        pass
+    with open(path, "r+b") as stream:
+        if not RENDERED_PAGE.match(stream.read().decode("utf-8", "replace").replace("\r\n", "\n")):
+            return False
+        stream.seek(0)
+        stream.write(content.encode("utf-8"))
+        stream.truncate()
+    return True
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--title")
+    parser.add_argument("--force", action="store_true", help="overwrite an HTML file this renderer did not write")
     args = parser.parse_args(argv)
     if args.source.suffix.lower() != ".md":
         parser.error("source must be a Markdown (.md) file")
     output = args.output or args.source.with_suffix(".html")
     try:
-        write_atomic(output, render_document(args.source, args.title))
+        written = write_page(output, render_document(args.source, args.title), args.force)
     except (OSError, UnicodeError) as exc:
         print(f"RENDER-MARKDOWN.ERROR: {exc}", file=sys.stderr)
         return 1
+    if not written:   # a mockup or another generator's page may share the note's name
+        print(f"RENDER-MARKDOWN.REFUSED: {output} was not written by this renderer (no '{RENDERED_MARKER}' mark at "
+              "its place). Rename the note, pass --output, or --force to replace it.", file=sys.stderr)
+        return 3
     print(output)
     return 0
 
