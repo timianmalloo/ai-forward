@@ -180,5 +180,26 @@ class Gate(Tree):
         self.assertIn("defined", result.stdout)
 
 
+class FourDigits(Tree):
+    def test_ruling_1000_is_a_citation_and_a_definition(self):
+        self.write("docs/notes/rulings.md", FRONT + "### Ruling 999 \u2014 a\n\nyes\n")
+        self.write("docs/plans/p.md", "Per Ruling 1000 we did this.\n")
+        undefined = self.check()
+        self.assertEqual(undefined.returncode, 1, undefined.stdout + undefined.stderr)
+        self.assertIn("Ruling 1000", undefined.stdout)
+        self.write("docs/notes/rulings.md", FRONT + "### Ruling 1000 \u2014 b\n\nyes\n")
+        defined = self.check()
+        self.assertEqual(defined.returncode, 0, defined.stdout + defined.stderr)
+
+    def test_ruling_10000_is_a_citation_and_a_definition(self):
+        self.write("docs/notes/rulings.md", FRONT + "### Ruling 999 \u2014 a\n\nyes\n")
+        self.write("docs/plans/p.md", "Per Ruling 10000 we did this.\n")
+        undefined = self.check()
+        self.assertEqual(undefined.returncode, 1, undefined.stdout + undefined.stderr)
+        self.write("docs/notes/rulings.md", FRONT + "### Ruling 10000 \u2014 b\n\nyes\n")
+        defined = self.check()
+        self.assertEqual(defined.returncode, 0, defined.stdout + defined.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

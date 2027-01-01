@@ -187,5 +187,18 @@ class StagedMarkerTests(MergeSafetyCase):
         self.assertIn("staged-markers", hook.read_text(encoding="utf-8"))
 
 
+class IdLessRows(unittest.TestCase):
+    def test_rows_without_an_id_are_merged_as_they_are(self):
+        module = load_module()
+        base = [{"kind": "start"}]
+        ours = base + [{"kind": "read", "by": "a"}]
+        theirs = base + [{"kind": "read", "by": "b"}]
+
+        merged, lost = module.merge_register(ours, theirs, base)
+
+        self.assertEqual([], lost)
+        self.assertEqual(base + [ours[1], theirs[1]], merged)
+
+
 if __name__ == "__main__":
     unittest.main()
