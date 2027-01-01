@@ -1304,11 +1304,11 @@ def source_limit(root):
         if not os.path.isfile(page):
             continue
         with open(page, encoding="utf-8", errors="replace") as handle:
-            for declared in re.findall(r"^\s*const SOURCE_MAX_BYTES = (.*?);", handle.read(), re.M):
-                if not re.fullmatch(r"[1-9]\d*( \* [1-9]\d*)*", declared):
+            for declared in re.findall(r"^\s*const SOURCE_MAX_BYTES\s*=\s*(.*?);", handle.read(), re.M):
+                if not re.fullmatch(r"[1-9]\d*(\s*\*\s*[1-9]\d*)*", declared):
                     raise SystemExit(f"DOCS.HEADROOM: cannot read SOURCE_MAX_BYTES in {page}: {declared!r}")
                 page_limit = 1
-                for factor in declared.split(" * "):
+                for factor in declared.split("*"):
                     page_limit *= int(factor)
                 if page_limit < limit:
                     limit, reader = page_limit, os.path.normpath(page)

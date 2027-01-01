@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "pack" / "scripts"
@@ -66,6 +67,37 @@ class ReparseCleanupTests(unittest.TestCase):
         self.assertTrue(is_junction(outward))
         self.assertTrue(is_junction(hidden))
         self.assertEqual(0, COORD.unlink_inward_junctions(self.root))
+
+    def test_a_folder_that_becomes_a_junction_before_the_listing_loses_nothing(self):
+        scratch = self.root / "scratch"
+        scratch.mkdir()
+        target = self.root / "real"
+        target.mkdir()
+        outside = self.sandbox / "outside"
+        outside.mkdir()
+        view = outside / "view"
+        self.junction(view, target)
+        listing = os.scandir
+
+        def swap_then_list(path):
+            if Path(path) == scratch and not is_junction(scratch):
+                scratch.rmdir()
+                self.junction(scratch, outside)
+            return listing(path)
+
+        with mock.patch.object(COORD.os, "scandir", swap_then_list):
+            with self.assertRaises(OSError):
+                COORD.unlink_inward_junctions(self.root)
+        self.assertTrue(is_junction(view))
+
+    def test_cleanup_needs_nothing_newer_than_python_3_8(self):
+        target = self.root / "real"
+        target.mkdir()
+        link = self.root / "link"
+        self.junction(link, target)
+        with mock.patch.object(Path, "is_relative_to", create=True, side_effect=AttributeError("3.8")):
+            self.assertEqual(1, COORD.unlink_inward_junctions(self.root))
+        self.assertFalse(os.path.lexists(link))
 
     def test_refuses_a_junction_as_cleanup_root(self):
         alias = self.sandbox / "alias"

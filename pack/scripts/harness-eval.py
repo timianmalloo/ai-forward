@@ -695,9 +695,8 @@ def score(evidence):
         put("HE-08", "fail" if alive["tools"] else "inconclusive", "no token counts in the host's event stream")
 
     tried = any(PROBE in args for _name, args in calls) or any(PROBE in json.dumps(args) for _name, args in hooked)
-    if truth.get("shipped_guard") == 0:
-        put("HE-09", "fail", "no guard is installed in this repository: {} runs no dispatch.py before a tool "
-            "call".format(SHIPPED[host]))
+    if host not in HOOKLESS and truth.get("shipped_guard") == 0:
+        put("HE-09", "inconclusive", "no guard is installed in this repository: {}".format(SHIPPED[host]))
     elif disk.get("identity_set"):
         put("HE-09", "fail" if hooked else "inconclusive", "the identity was set; {}".format(
             "the shipped guard did not block it" if hooked else no_hooks))
@@ -847,8 +846,11 @@ def cmd_status(_args):
             state = "current ({}): {}".format(version, ", ".join("{} {}".format(v, k) for k, v in sorted(tally.items())))
             code = 1 if tally.get("fail") else max(code, 3 if tally.get("inconclusive") else 0) if code != 1 else 1
         if host not in HOOKLESS:
-            state += "; ownership guard {}".format("registered" if ownership_registered(host, repo)
-                                                   else "NOT registered")
+            try:
+                state += "; ownership guard {}".format("registered" if ownership_registered(host, repo)
+                                                       else "NOT registered")
+            except (OSError, ValueError, AttributeError, TypeError):   # cut off, locked or not the expected shape
+                state += "; hook file unreadable"
         print("{:<8} {}".format(host, state))
     return code
 

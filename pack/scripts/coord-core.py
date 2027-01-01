@@ -3400,8 +3400,24 @@ def base_commit(cwd, repo, base):
     return out.strip(), None
 
 
+def _require_plain_chain(root, directory):
+    """Raise unless every folder from `directory` up to `root` is, now, a folder and no reparse point."""
+    for each in (directory, *directory.parents):
+        info = each.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise OSError("junction cleanup directory changed during the walk")
+        if each == root:
+            return
+
+
 def unlink_inward_junctions(path):
-    """Unlink NTFS directory junctions under an approved root, without walking any reparse point."""
+    """Unlink NTFS directory junctions under an approved root, without walking any reparse point.
+
+    Each folder from the root down is looked at, without following it, before the step into it, after its listing and
+    again before each unlink. Not closed: Python on Windows has no handle-relative listing or rmdir, so a folder that
+    becomes a junction between the last look and the call after it is not seen, nor is one that is swapped back before
+    the next look. The only removal is rmdir, which takes a link or an empty folder and never a folder's content.
+    """
     if os.name != "nt":
         return 0
     root = Path(path)
@@ -3416,23 +3432,27 @@ def unlink_inward_junctions(path):
     removed = 0
     while pending:
         directory = pending.pop()
-        if directory.resolve(strict=True) != directory:
-            raise OSError("junction cleanup directory changed during the walk")
+        _require_plain_chain(root, directory)
         with os.scandir(directory) as entries:
-            for entry in entries:
-                info = entry.stat(follow_symlinks=False)
-                candidate = Path(entry.path)
-                if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-                    if info.st_reparse_tag != stat.IO_REPARSE_TAG_MOUNT_POINT:
-                        continue
-                    # Resolving the junction entry gives the same path spelling as the root,
-                    # including for a dangling junction with a missing final component.
-                    target = candidate.resolve()
-                    if target.is_relative_to(root):
-                        candidate.rmdir()  # Remove the link itself. Never use recursive deletion here.
-                        removed += 1
-                elif stat.S_ISDIR(info.st_mode):
-                    pending.append(candidate)
+            names = [entry.name for entry in entries]
+        for name in names:
+            _require_plain_chain(root, directory)   # the names are this folder's only while it is still plain
+            candidate = directory / name
+            info = candidate.lstat()
+            if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                if info.st_reparse_tag != stat.IO_REPARSE_TAG_MOUNT_POINT:
+                    continue
+                # Resolving the junction entry gives the same path spelling as the root,
+                # including for a dangling junction with a missing final component.
+                target = candidate.resolve()
+                if target == root or root in target.parents:   # Path.is_relative_to needs Python 3.9
+                    _require_plain_chain(root, directory)
+                    if candidate.lstat().st_reparse_tag != stat.IO_REPARSE_TAG_MOUNT_POINT:
+                        raise OSError("junction cleanup entry changed during the walk")
+                    candidate.rmdir()  # Remove the link itself. Never use recursive deletion here.
+                    removed += 1
+            elif stat.S_ISDIR(info.st_mode):
+                pending.append(candidate)
     return removed
 
 

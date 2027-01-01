@@ -730,6 +730,11 @@ Returns (sha, None) or (None, message).
 
 Unlink NTFS directory junctions under an approved root, without walking any reparse point.
 
+Each folder from the root down is looked at, without following it, before the step into it, after its listing and
+again before each unlink. Not closed: Python on Windows has no handle-relative listing or rmdir, so a folder that
+becomes a junction between the last look and the call after it is not seen, nor is one that is swapped back before
+the next look. The only removal is rmdir, which takes a link or an empty folder and never a folder's content.
+
 ### `classify_removals(attempts, after, exists=…)`
 
 What ACTUALLY happened to each attempted removal -- read back, never inferred (E14).

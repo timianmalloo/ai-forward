@@ -1,9 +1,12 @@
+import contextlib
 import importlib.util
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -82,6 +85,44 @@ title: Hidden metadata
         self.assertEqual("<p>an authored mockup</p>", output.read_text(encoding="utf-8"))
         self.assertEqual(0, render("--force").returncode)
         self.assertEqual(0, render().returncode)
+
+    def test_Cli_APageThatOnlyQuotesTheMark_IsRefused(self):
+        source = self.root / "proposal.md"
+        source.write_text("# Proposal\n", encoding="utf-8")
+        output = self.root / "proposal.html"
+        quoting = "<!doctype html>\n<!-- " + self.module.RENDERED_MARKER + "x</div> -->\n<p>authored</p>\n"
+        output.write_text(quoting, encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(3, self.module.main([str(source)]))
+        self.assertEqual(quoting, output.read_text(encoding="utf-8"))
+
+    def test_Cli_APageThatAppearsWhileRendering_IsNotOverwritten(self):
+        source = self.root / "proposal.md"
+        source.write_text("# Proposal\n", encoding="utf-8")
+        output = self.root / "proposal.html"
+        render = self.module.render_document
+
+        def render_while_another_writes(*args):
+            output.write_text("<p>authored meanwhile</p>", encoding="utf-8")
+            return render(*args)
+
+        with mock.patch.object(self.module, "render_document", render_while_another_writes), \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(3, self.module.main([str(source)]))
+        self.assertEqual("<p>authored meanwhile</p>", output.read_text(encoding="utf-8"))
+
+    def test_Cli_ARenderedPageWithWindowsLineEnds_IsRenderedAgain(self):
+        source = self.root / "proposal.md"
+        source.write_text("# Proposal\n", encoding="utf-8")
+        output = self.root / "proposal.html"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, self.module.main([str(source)]))
+            output.write_bytes(output.read_bytes().replace(b"\n", b"\r\n"))
+            source.write_text("# P\n", encoding="utf-8")
+            self.assertEqual(0, self.module.main([str(source)]))
+        page = output.read_bytes()
+        self.assertIn(b"<h1>P</h1>", page)
+        self.assertTrue(page.endswith(b"</html>\n"))
 
 
 if __name__ == "__main__":

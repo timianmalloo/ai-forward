@@ -65,8 +65,8 @@ FIELDS: Tuple[Tuple[str, str, str], ...] = (
     ("blast_radius", "--blast-radius", "blast radius"))
 # The definition grammar of verify-ruling-citations.py (the gate): `## Ruling n` or `## R-n`, where R-n ends
 # the id (not R-2.3, R-3-4, R-12a). test_coord_decide pins the two to the same numbers (PACK-P, ID-A).
-SHORT = r"R-(\d{1,4})(?!\w|[.-]\d)"
-HEADING = re.compile(r"^#{2,3}[ \t]+(?:Ruling[ \t]+(\d{1,4})\b|" + SHORT + r")(.*)$", re.M)
+SHORT = r"R-(\d+)(?!\w|[.-]\d)"
+HEADING = re.compile(r"^#{2,3}[ \t]+(?:Ruling[ \t]+(\d+)\b|" + SHORT + r")(.*)$", re.M)
 ANY_HEADING = re.compile(r"^#{2,3}[ \t]+\S", re.M)
 PROVENANCE = re.compile(r"^- request: (\S+)", re.M)
 EXIT_OK, EXIT_REFUSED, EXIT_TERMINAL, EXIT_NOT_CHECKED = 0, 2, 3, 4

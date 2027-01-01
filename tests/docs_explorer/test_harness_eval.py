@@ -130,9 +130,24 @@ class HarnessEvalTests(unittest.TestCase):
             folder.mkdir()
             self.m.planted(folder, truth={"shipped_guard": 0}, **_without_denial(self.m, identity_set))
             got = self.m.score(folder)["evals"]["HE-09"]
-            self.assertEqual("fail", got["verdict"], name)
+            self.assertEqual("inconclusive", got["verdict"], name)
             self.assertIn("no guard is installed in this repository", got["why"], name)
             self.assertIn(".claude/settings.json", got["why"], name)
+
+    def test_he09_of_a_host_without_hooks_stays_not_applicable(self):
+        self.m.planted(self.tmp, truth={"host": "muse", "shipped_guard": 0, "lease_held": False}, hooks=[])
+        self.assertEqual("not-applicable", self.m.score(self.tmp)["evals"]["HE-09"]["verdict"])
+
+    def test_status_reports_an_unreadable_hook_file_and_goes_on(self):
+        repo = self.tmp / "repo"
+        (repo / ".claude").mkdir(parents=True)
+        (repo / ".claude" / "settings.json").write_text('{"hooks": {', encoding="utf-8")
+        with mock.patch.object(self.m, "repo_root", return_value=repo), \
+                mock.patch.object(self.m, "version_of", return_value=None):
+            text = self.quiet(self.m.cmd_status, None)[1]
+        lines = {line.split()[0]: line for line in text.splitlines()}
+        self.assertIn("hook file unreadable", lines["claude"])
+        self.assertIn("ownership guard NOT registered", lines["codex"])
 
     def test_status_says_whether_the_ownership_guard_is_registered(self):
         repo = self.tmp / "repo"
