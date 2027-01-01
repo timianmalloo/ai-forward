@@ -103,6 +103,32 @@ class ReparseCleanupTests(unittest.TestCase):
         self.assertIn("reparse point", said)
         self.assertTrue(is_junction(link))
 
+class DryRunTests(unittest.TestCase):
+    def test_a_dry_run_leaves_the_index_of_a_sibling_tree_as_it_is(self):
+        """`git status` may rewrite an index whose file times are old; a dry run changes nothing."""
+        with tempfile.TemporaryDirectory() as temp:
+            sandbox = Path(temp).resolve()
+            primary, linked = sandbox / "primary", sandbox / "linked"
+            primary.mkdir()
+
+            def git(*args):
+                subprocess.run(["git", "-C", str(primary), *args], check=True, capture_output=True)
+
+            git("init", "--initial-branch=main")
+            git("config", "core.hooksPath", str(sandbox / "no-hooks"))
+            (primary / "tracked.txt").write_text("x\n", encoding="utf-8")
+            git("add", "tracked.txt")
+            git("-c", "user.name=Dry Run Test", "-c", "user.email=test@example.invalid", "commit", "-m", "fixture")
+            git("worktree", "add", "-b", "sibling", str(linked))
+            index = primary / ".git" / "worktrees" / "linked" / "index"
+            before = index.read_bytes()
+            os.utime(linked / "tracked.txt", (1_000_000_000, 1_000_000_000))
+            log = io.StringIO()
+            with redirect_stdout(log):
+                COORD.cmd_worktree(sandbox / "ledger", primary, "cleanup", primary, time.time())
+            self.assertIn("WOULD", log.getvalue())
+            self.assertEqual(before, index.read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()
