@@ -623,7 +623,7 @@
         return;
       }
       const SOURCE_DEADLINE_MS = 5000;
-      const SOURCE_MAX_BYTES = 1024 * 1024;
+      const SOURCE_MAX_BYTES = 4 * 1024 * 1024;
       const narrow = () => matchMedia("(max-width: 720px)").matches;
       let state = core.decodeUrlState(new URLSearchParams(location.hash.slice(1)), index, { narrow: narrow() });
       let activeMatchIndex = 0;
