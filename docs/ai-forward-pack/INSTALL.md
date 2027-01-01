@@ -1,12 +1,12 @@
 ---
 doc: INSTALL
 purpose: 'Deployment map and refresh changelog used by the portable bootstrap. For expert manual refreshes, `changes` lists the source paths and marked instruction sections to update. Preserve project-owned files and policy; the first-use path is one-line setup followed by a deliver request.'
-bundle_version: '2026.12.31.3'
-revision: 125
+bundle_version: '2026.12.31.4'
+revision: 126
 counts: { lenses: 23, skills: 31, knowledge_docs: 40, templates: 29, scripts: 49 }
 refresh_protocol: 'Compare your repo last-applied revision to the `revision` above. If it is lower, apply each entry in `changes` in order — re-copy the listed `paths` to their mapped destinations (deployment map in the body), re-apply the Copilot frontmatter wraps, and where an entry `deploy` says RE-PASTE, replace the managed blocks wholesale between their markers. Never overwrite an accumulated docs/docs-index.js.'
 changes:
-  - { type: changed, area: codex-identity-guard-and-compile-scope, paths: ['adapters/hooks/git-identity-guard.py', 'adapters/hooks/shell-shape-guard.py', 'adapters/hooks/dispatch.py', 'adapters/hooks/codex.hooks.json', 'adapters/hooks/README.md', 'adapters/codex/codex.md', 'adapters/managed-blocks/AGENTS.block.md', 'knowledge/agent-coordination.md', 'commands/compile/SKILL.md', 'commands/create-proposal/SKILL.md', 'commands/prepare-for-coordination/SKILL.md', 'commands/execute-with-coordination/reference/co-s0.md', 'scripts/audit-log.py', 'scripts/dream.py', 'scripts/session-profile.py', 'scripts/pack-apply.py', 'scripts/harness-eval.py', 'context-budget.json', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. RE-PASTE the AGENTS managed block. CODEX NEEDS ONE APPROVAL: a .codex/hooks.json that already runs the lease guard gains one entry (matcher Bash); open Codex in the project and approve it in /hooks, because Codex skips it until then. No file is created where there is none.', summary: 'Codex now runs the git-identity guard and the shell-shape guard (no heredoc, no pipe before git commit or push) on every shell call, through one entry. Prompt compiling (CO-S0) is required for large or multi-agent work only (tier T2, a fan-out cap of 2 or more, or the two coordination skills) and optional elsewhere; `audit-log.py selfcheck --gate` fails covered work that skipped it, and the dream miner and profiler count only that work.' }
+  - { type: changed, area: consumer-tool-fixes, paths: ['scripts/docs-graph.py', 'templates/docs-explorer.template.html', 'templates/dream-review.template.html', 'scripts/render-markdown.py', 'scripts/coord-core.py', 'scripts/coord-decide.py', 'scripts/verify-ruling-citations.py', 'scripts/harness-eval.py', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. A project docs/index.html is never overwritten: set `SOURCE_MAX_BYTES` in it to `4 * 1024 * 1024`, then run `docs-graph.py headroom`. NEW REFUSAL: render-markdown.py exits 3 on an HTML file it did not write (its mark is not at its place in the head); --force replaces it.', summary: 'Fixes a consuming repository made for itself. A graph source up to 4 MiB is read (was 1 MiB), 2048 context chunks, 250 HTML surfaces; `docs-graph.py headroom` fails before a source reaches the limit. A review flag keeps an inline key on one line and takes any reason text; its quotes become single quotes and its line breaks spaces. The merge driver never renumbers a row with no id; two identical rows still become one, as before. Worktree cleanup unlinks junctions that point inside the tree. Ruling numbers of any length are read. The dream review export button closes its attribute. `harness-eval.py` HE-09 is inconclusive and says so when no guard is installed in the repository, and `harness-eval.py status` says per host whether the ownership guard is registered. No hook, permission, trust, identity or model change.' }
 ---
 
 ## Changelog — what changed since the last version
@@ -21,6 +21,16 @@ changes:
 So at any moment: the frontmatter `changes` = the latest delta (the refresh guide), and this section = the full rolling history.
 
 ### Prior revisions
+
+<details>
+<summary>Revision 125 — 31 December 2026 — the identity guard on Codex and the compile scope</summary>
+
+```yaml
+changes:
+  - { type: changed, area: codex-identity-guard-and-compile-scope, paths: ['adapters/hooks/git-identity-guard.py', 'adapters/hooks/shell-shape-guard.py', 'adapters/hooks/dispatch.py', 'adapters/hooks/codex.hooks.json', 'adapters/hooks/README.md', 'adapters/codex/codex.md', 'adapters/managed-blocks/AGENTS.block.md', 'knowledge/agent-coordination.md', 'commands/compile/SKILL.md', 'commands/create-proposal/SKILL.md', 'commands/prepare-for-coordination/SKILL.md', 'commands/execute-with-coordination/reference/co-s0.md', 'scripts/audit-log.py', 'scripts/dream.py', 'scripts/session-profile.py', 'scripts/pack-apply.py', 'scripts/harness-eval.py', 'context-budget.json', 'adapters/INSTALL.md'], deploy: 'Use the updated SOURCE clone: `python3 <ai-forward-clone>/pack/scripts/pack-apply.py plan --target <project>` then `python3 <ai-forward-clone>/pack/scripts/pack-apply.py apply --target <project>`. RE-PASTE the AGENTS managed block. CODEX NEEDS ONE APPROVAL: a .codex/hooks.json that already runs the lease guard gains one entry (matcher Bash); open Codex in the project and approve it in /hooks, because Codex skips it until then. No file is created where there is none.', summary: 'Codex now runs the git-identity guard and the shell-shape guard (no heredoc, no pipe before git commit or push) on every shell call, through one entry. Prompt compiling (CO-S0) is required for large or multi-agent work only (tier T2, a fan-out cap of 2 or more, or the two coordination skills) and optional elsewhere; `audit-log.py selfcheck --gate` fails covered work that skipped it, and the dream miner and profiler count only that work.' }
+```
+
+</details>
 
 <details>
 <summary>Revision 124 — 31 December 2026 — the controls dream drm-0011 asked for</summary>

@@ -26,6 +26,7 @@ Render a human-facing Markdown artifact as a self-contained HTML companion.
 
 | Option | Help |
 |---|---|
+| `--force` | overwrite an HTML file this renderer did not write |
 | `--output` | _(no help text — coverage gap)_ |
 | `--title` | _(no help text — coverage gap)_ |
 
@@ -47,7 +48,13 @@ Render a human-facing Markdown artifact as a self-contained HTML companion.
 
 **Coverage gap** — no docstring in the source.
 
+### `write_page(path, content, force)`
+
+False when the file at `path` is not this renderer's. Without `force` the page is created exclusively, or
+rewritten through the one handle that its mark was read from, so a file that takes the name meanwhile is not
+written. That rewrite is not atomic: a run that is stopped inside it leaves a part page; run it again.
+
 ## Coverage
 
-- Public functions: **4** · documented: **0** (**0%**)
+- Public functions: **5** · documented: **1** (**20%**)
 - Undocumented (recorded, not invented): `render_inline`, `render_markdown`, `render_document`, `write_atomic`

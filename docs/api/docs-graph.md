@@ -57,6 +57,7 @@ Conventions
 | `derive` | _(no help text — coverage gap)_ |
 | `flag` | _(no help text — coverage gap)_ |
 | `freshness` | _(no help text — coverage gap)_ |
+| `headroom` | _(no help text — coverage gap)_ |
 | `inventory` | _(no help text — coverage gap)_ |
 | `rollup` | _(no help text — coverage gap)_ |
 | `snapshot` | _(no help text — coverage gap)_ |
@@ -211,6 +212,16 @@ Compare derived-from-frontmatter against the existing docs-index.js (ids + shall
 
 **Coverage gap** — no docstring in the source.
 
+### `source_limit(root)`
+
+(bytes, reader) of the smallest limit among the readers of a Markdown source: this script and
+each Explorer page. A consumer's <root>/index.html is never overwritten by a pack update, so it
+can keep an older, smaller limit than the script has.
+
+### `cmd_headroom(args)`
+
+Fail before a source reaches the per-file limit: notice from half, failure over nine tenths.
+
 ### `cmd_rollup(args)`
 
 Extract the markdown table under --heading from every matching artifact and merge.
@@ -257,5 +268,5 @@ Extract the markdown table under --heading from every matching artifact and merg
 
 ## Coverage
 
-- Public functions: **37** · documented: **4** (**11%**)
+- Public functions: **39** · documented: **6** (**15%**)
 - Undocumented (recorded, not invented): `canonical_json`, `sha256_text`, `normalized_source`, `parse_scalar`, `split_flow`, `parse_flow_map`, `extract_mermaid_blocks`, `scan`, `scan_context`, `read_context_source`, `sniff_kind`, `analyze`, `cmd_inventory`, `count_by`, `policy_hash`, `graph_hash`, `project_identity`, `project_root_id`, `cmd_derive`, `cmd_freshness`, `edit_frontmatter_flags`, `cmd_flag`, `cmd_clear_flag`, `cmd_snapshot`, `cmd_stub`, `context_graph`, `traverse_context`, `markdown_chunks`, `context_health`, `active_changes`, `packet_bytes`, `cmd_context`, `write_context_error`
