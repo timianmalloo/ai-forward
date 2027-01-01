@@ -389,9 +389,9 @@ SHIPPED = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json", "gro
            "agy": ".agents/hooks.json", "copilot": ".github/hooks/ai-forward.json"}
 
 
-# The names under which the hosts call their shell, for a hook matcher.
-SHELL_TOOLS = ("Bash", "PowerShell", "bash", "powershell", "shell", "run_command", "run_terminal_command",
-               "run_terminal_cmd")
+# The names under which each host calls its shell, for its hook matcher.
+SHELL_TOOLS = {"claude": ("Bash",), "codex": ("Bash",), "agy": ("run_command",),
+               "grok": ("run_terminal_command", "run_terminal_cmd"), "copilot": ("bash", "powershell")}
 
 
 def pre_tool_entries(host, path):
@@ -427,7 +427,7 @@ def add_shipped(host, repo, config):
         config["ai-forward"] = {"enabled": True, event: entries}
     elif entries:
         config["hooks"][event] += entries
-    return sum(1 for entry in entries if any(_matches(entry.get("matcher") or "", name) for name in SHELL_TOOLS))
+    return sum(1 for entry in entries if any(_matches(entry.get("matcher") or "", name) for name in SHELL_TOOLS[host]))
 
 
 def matcher_of(host, ownership):

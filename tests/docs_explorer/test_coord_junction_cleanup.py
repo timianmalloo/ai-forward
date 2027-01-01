@@ -5,11 +5,13 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "pack" / "scripts"
@@ -51,12 +53,12 @@ class ReparseCleanupTests(unittest.TestCase):
         (linked / ".tmp-tests" / "real").mkdir(parents=True)
         return linked
 
-    def cleanup(self, linked, remove):
+    def cleanup(self, linked, remove, code=0):
         log = io.StringIO()
         with redirect_stdout(log):
             result = COORD.cmd_worktree(self.sandbox / "ledger", self.root, "cleanup",
                                         self.root, time.time(), remove=remove, only=linked)
-        self.assertEqual(0, result, log.getvalue())
+        self.assertEqual(code, result, log.getvalue())
         return log.getvalue()
 
     def test_a_tree_that_holds_a_junction_is_named_and_kept(self):
@@ -76,6 +78,30 @@ class ReparseCleanupTests(unittest.TestCase):
         self.cleanup(linked, True)
         self.assertFalse(linked.exists())
         self.assertTrue(outside.is_dir())
+
+    def test_a_dry_run_prunes_nothing_when_a_tree_is_missing(self):
+        linked = self.linked_tree()
+        shutil.rmtree(linked)
+        self.cleanup(linked, False)
+        self.assertIn("linked", self.git("worktree", "list", "--porcelain"))
+
+    def test_a_junction_made_after_the_first_scan_keeps_the_tree(self):
+        linked = self.linked_tree()
+        outside = self.sandbox / "outside"
+        outside.mkdir()
+        link = linked / ".tmp-tests" / "late"
+        scan = COORD.first_reparse_point
+
+        def scan_then_link(path):
+            found = scan(path)
+            if not os.path.lexists(link):
+                self.junction(link, outside)
+            return found
+
+        with mock.patch.object(COORD, "first_reparse_point", scan_then_link):
+            said = self.cleanup(linked, True, code=4)   # 4: a removal that was tried did not happen
+        self.assertIn("reparse point", said)
+        self.assertTrue(is_junction(link))
 
 
 if __name__ == "__main__":

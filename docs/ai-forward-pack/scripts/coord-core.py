@@ -3405,11 +3405,17 @@ def first_reparse_point(path):
 
     Git for Windows may follow one out of the tree while it removes it, so such a tree is left for a person. The walk
     does not step into one. Elsewhere git unlinks a symlink without following it, and nothing is looked for.
+    Cleanup looks twice, the second time right before the removal; a link made in the instant after that is not seen.
+    A tree that is not there holds none.
     """
     if os.name != "nt":
         return None
     pending = [Path(path)]
-    if os.lstat(path).st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
         return pending[0]
     while pending:
         with os.scandir(pending.pop()) as entries:
@@ -3420,6 +3426,15 @@ def first_reparse_point(path):
                 if stat.S_ISDIR(info.st_mode):
                     pending.append(Path(entry.path))
     return None
+
+
+def reparse_hold(path):
+    """Why the tree at `path` is kept on account of a reparse point, else None."""
+    try:
+        found = first_reparse_point(path)
+    except OSError as exc:
+        return "could not look for reparse points: {}".format(_safe(str(exc), 160))
+    return "holds a reparse point, remove it yourself first: {}".format(_safe(str(found), 200)) if found else None
 
 
 def classify_removals(attempts, after, exists=os.path.isdir):
@@ -3579,14 +3594,9 @@ def cmd_worktree(root, repo, action, cwd, now, session=None, agent=None,
         safe, reason = worktree_safety(record, primary, cwd, live_keys, index,
                                        include_unmerged=include_unmerged)
         if safe:
-            try:
-                found = first_reparse_point(record.get("path", ""))
-            except OSError as exc:
-                safe, reason = False, "could not look for reparse points: {}".format(_safe(str(exc), 160))
-            else:
-                if found:
-                    safe, reason = False, "holds a reparse point, remove it yourself first: {}".format(
-                        _safe(str(found), 200))
+            hold = reparse_hold(record.get("path", ""))
+            if hold:
+                safe, reason = False, hold
         verdicts.append((record, safe, reason))
 
     if action == "list":
@@ -3627,6 +3637,8 @@ def cmd_worktree(root, repo, action, cwd, now, session=None, agent=None,
         print("KEEP    {:<44} {}".format(_safe(record.get("path", "?"), 140), why))
     if not removable:
         print("nothing to remove ({} tree(s) kept)".format(len(held)))
+        if not remove:      # a dry run changes nothing, not even git's record of a missing tree
+            return 0
         out, err = _git(repo, "worktree", "prune")   # WT9: metadata still gets tidied
         return 0 if not err else 4
     for record, why in removable:
@@ -3643,7 +3655,9 @@ def cmd_worktree(root, repo, action, cwd, now, session=None, agent=None,
         # untracked files, so git's own refusal of an unclean tree is a second floor under
         # ours, not an obstacle. It also keeps `--force` out of every git argv in this file
         # (spec-leader-designation US-9: `--force` silently overrides `--force-with-lease`).
-        out, err = _git(repo, "worktree", "remove", record.get("path", ""))
+        err = reparse_hold(record.get("path", ""))   # again: a link may have been made since the first look
+        if not err:
+            out, err = _git(repo, "worktree", "remove", record.get("path", ""))
         attempts.append((record, err))
         if err:
             print("  FAILED  {}: {}".format(_safe(record.get("path", "?"), 140), _safe(err, 160)))

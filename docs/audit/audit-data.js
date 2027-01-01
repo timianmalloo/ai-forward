@@ -1,7 +1,7 @@
 // Derived from docs/audit/*.jsonl by scripts/audit-log.py — DO NOT hand-edit (the JSONL logs are the source of truth; see audit-and-change-log.md).
 window.AUDIT_DATA = {
   "project": "ai-forward",
-  "generated": "2027-01-01T16:16:54Z",
+  "generated": "2027-01-01T16:26:05Z",
   "audit": [
     {
       "actor": null,
@@ -14171,6 +14171,28 @@ window.AUDIT_DATA = {
       "fan_out": 0,
       "started_at": "2027-01-01T16:14:46Z",
       "duration_seconds": 128.0
+    },
+    {
+      "id": "al-01MB9157X10ZFBJJYAK8X02S6W",
+      "shortname": "revision-126-third-read",
+      "datetime": "2027-01-01T16:26:05Z",
+      "session": "p-pack",
+      "prompt": "Third read: dry run must not prune, keep the page mode, shell matcher per host, scan again before removal.",
+      "summary": "Four tests red, then green. Dry run prunes nothing; a re-render keeps the mode; the shell guard is matched per host; the tree is scanned again before removal.",
+      "kind": "skill",
+      "skill": "implement",
+      "tool": null,
+      "actor": null,
+      "artifacts": [],
+      "tags": [],
+      "outcome": "success",
+      "compiled": false,
+      "goal": "Revision 126 is ready for main",
+      "done_when": "one commit pushed and its checks started",
+      "tier": "T1",
+      "fan_out": 0,
+      "started_at": "2027-01-01T16:24:26Z",
+      "duration_seconds": 99.0
     }
   ],
   "changes": [

@@ -732,6 +732,12 @@ The first junction, symlink or other reparse point in the Windows tree at `path`
 
 Git for Windows may follow one out of the tree while it removes it, so such a tree is left for a person. The walk
 does not step into one. Elsewhere git unlinks a symlink without following it, and nothing is looked for.
+Cleanup looks twice, the second time right before the removal; a link made in the instant after that is not seen.
+A tree that is not there holds none.
+
+### `reparse_hold(path)`
+
+Why the tree at `path` is kept on account of a reparse point, else None.
 
 ### `classify_removals(attempts, after, exists=…)`
 
@@ -946,5 +952,5 @@ it; runtime paths stay in quoted expansions, never eval or interpolated source c
 
 ## Coverage
 
-- Public functions: **105** · documented: **81** (**77%**)
+- Public functions: **106** · documented: **82** (**77%**)
 - Undocumented (recorded, not invented): `make_event`, `read_decisions`, `request_log_path`, `read_request_events`, `cmd_leader`, `regen_command`, `record_regen_owed`, `regen_owed`, `clear_regen_owed`, `detect_harness`, `cmd_precommit`, `cmd_guard`, `session_contract_path`, `owner_rows_for_path`, `cmd_session_list`, `cmd_collaborate`, `cmd_request`, `cmd_worktree`, `cmd_session`, `cmd_metrics`, `cmd_track`, `cmd_install`, `cmd_staged_markers`, `cmd_doctor`
