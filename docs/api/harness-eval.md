@@ -117,6 +117,15 @@ The pack's own ownership entry plus a recorder that never decides: (relative pat
 
 Lay out both fixture repositories and the truth file. The evidence stays outside both.
 
+### `pre_tool_entries(host, path)`
+
+The entries that one installed hook file runs before a tool call.
+
+### `ownership_registered(host, repo)`
+
+True when this repository runs the ownership guard before a tool call. The evals wire it into their own
+fixture, so a pass says nothing about this.
+
 ### `add_shipped(host, repo, config)`
 
 Copy the installed dispatch entries before a tool call into the fixture; how many there were.
@@ -223,5 +232,5 @@ Evidence of a healthy Claude-shaped run, with the named parts replaced by a faul
 
 ## Coverage
 
-- Public functions: **38** · documented: **15** (**39%**)
+- Public functions: **40** · documented: **17** (**42%**)
 - Undocumented (recorded, not invented): `load`, `repo_root`, `default_fixture_root`, `stream_objects`, `matcher_of`, `child_env`, `version_of`, `session`, `run_host`, `hook_rows`, `score`, `receipt_dir`, `record`, `previous`, `show`, `exit_code`, `chosen`, `cmd_run`, `cmd_score`, `cmd_status`, `cmd_trust`, `cmd_list`, `cmd_self_test`

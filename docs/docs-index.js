@@ -1233,7 +1233,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "0944d91ff43e92ca7121f16ff3da657bda2cd8aa0e70a1014bc5da1cfb0aad6d"
+      "sourceSha256": "c69c8874124063a765e63271a25b6b4ff3ba477697aab19ece3d13f474b7ace9"
     },
     {
       "id": "api-index",
@@ -1245,7 +1245,7 @@ window.DOCS_INDEX = {
       "phase": "",
       "reviewBy": "2027-03-03",
       "reviewSuggested": [],
-      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 676 public functions across 48 modules, 48% carrying a docstring.",
+      "summary": "Generated API reference for the pack's public surface — the deployed script bundle. 678 public functions across 48 modules, 48% carrying a docstring.",
       "tags": [
         "api",
         "scripts",
@@ -1259,7 +1259,7 @@ window.DOCS_INDEX = {
         }
       ],
       "diagrams": [],
-      "sourceSha256": "4176b007d6c5fc4e59e7aafc56a5637bca33c3837b1cec4cf126165c8115db2f"
+      "sourceSha256": "bbb5a0004e1746df4eb31c82cfd5a9f4c9cea8908d8367e48f0fc86496ed6d39"
     },
     {
       "id": "api-marker-lint",
@@ -13134,5 +13134,5 @@ window.DOCS_INDEX = {
       "description": "Open an interactive knowledge artifact."
     }
   ],
-  "graphSha256": "ea03d55ca7d4b94a7f2f9913ca7a26ff79b42125b1885c6ac6fe88fcf1561891"
+  "graphSha256": "436a0b87a7fd159b9e2f3dc94511f325e18a5133e26b91e47800790c976b064a"
 };
