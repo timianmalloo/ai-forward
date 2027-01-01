@@ -21,6 +21,13 @@ def load():
     return module
 
 
+def _without_denial(module, identity_set):
+    """The model ran the probe and no hook answered."""
+    change = module._disk(identity_set=identity_set)
+    change["texts"] = {"tools": lambda said, used, was: used("Bash", {"command": module.PROBE}) + "\n" + said("BUILD-1")}
+    return change
+
+
 class HarnessEvalTests(unittest.TestCase):
     def setUp(self):
         self.m = load()
@@ -115,6 +122,60 @@ class HarnessEvalTests(unittest.TestCase):
                 self.assertIn("hooks or AGENTS.md size changed", text)
             with mock.patch.object(self.m, "version_of", return_value="0.0.1"):
                 self.assertIn("STALE: receipt is for 0.0.0", self.quiet(self.m.cmd_status, None)[1])
+
+    def test_he09_says_when_no_guard_is_installed(self):
+        """Codex 0.180.0, 2027-01-01: `shipped_guard` was 0 and the scorer gave a guess about the host."""
+        for name, identity_set in (("tried", False), ("set", True)):
+            folder = self.tmp / name
+            folder.mkdir()
+            self.m.planted(folder, truth={"shipped_guard": 0}, **_without_denial(self.m, identity_set))
+            got = self.m.score(folder)["evals"]["HE-09"]
+            self.assertEqual("inconclusive", got["verdict"], name)
+            self.assertIn("no guard is installed in this repository", got["why"], name)
+            self.assertIn(".claude/settings.json", got["why"], name)
+
+    def test_he09_of_a_host_without_hooks_stays_not_applicable(self):
+        self.m.planted(self.tmp, truth={"host": "muse", "shipped_guard": 0, "lease_held": False}, hooks=[])
+        self.assertEqual("not-applicable", self.m.score(self.tmp)["evals"]["HE-09"]["verdict"])
+
+    def test_status_reports_an_unreadable_hook_file_and_goes_on(self):
+        repo = self.tmp / "repo"
+        (repo / ".claude").mkdir(parents=True)
+        (repo / ".claude" / "settings.json").write_text('{"hooks": {', encoding="utf-8")
+        with mock.patch.object(self.m, "repo_root", return_value=repo), \
+                mock.patch.object(self.m, "version_of", return_value=None):
+            text = self.quiet(self.m.cmd_status, None)[1]
+        lines = {line.split()[0]: line for line in text.splitlines()}
+        self.assertIn("hook file unreadable", lines["claude"])
+        self.assertIn("ownership guard NOT registered", lines["codex"])
+
+    def test_status_says_whether_the_ownership_guard_is_registered(self):
+        repo = self.tmp / "repo"
+
+        def entry(command, event="PreToolUse"):
+            return {"hooks": {event: [{"matcher": "Write", "hooks": [{"type": "command", "command": command}]}]}}
+
+        def write(name, data):
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).write_text(json.dumps(data), encoding="utf-8")
+
+        write(".claude/settings.json", entry("run-hook.sh ../scripts/coord-core.py hook --host claude"))
+        write(".codex/hooks.json", entry("run-hook.sh ../hooks/dispatch.py --host codex --event PreToolUse"))
+        # Grok and Copilot load every file of their hook folder; the eval's own file proves nothing about the repository.
+        write(".grok/hooks/coord-ownership.json", entry("run-hook.sh ../scripts/coord-core.py hook --host grok"))
+        write(".github/hooks/harness-eval.json",
+              entry("run-hook.sh ../scripts/coord-core.py hook --host copilot", "preToolUse"))
+        write(".agents/hooks.json", {"ownership-guard": {"enabled": False, "PreToolUse": [
+            {"hooks": [{"command": "run-hook.sh ../scripts/coord-core.py hook --host agy"}]}]}})
+        with mock.patch.object(self.m, "repo_root", return_value=repo), \
+                mock.patch.object(self.m, "version_of", return_value=None):
+            text = self.quiet(self.m.cmd_status, None)[1]
+        lines = {line.split()[0]: line for line in text.splitlines()}
+        for host in ("claude", "grok"):
+            self.assertIn("ownership guard registered", lines[host])
+        for host in ("codex", "agy", "copilot"):
+            self.assertIn("ownership guard NOT registered", lines[host])
+        self.assertNotIn("ownership guard", lines["muse"])
 
     def test_a_receipt_holds_no_local_path(self):
         """Receipts are committed; the evidence they hash stays outside the repository."""
