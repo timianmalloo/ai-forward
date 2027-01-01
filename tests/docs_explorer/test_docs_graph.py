@@ -1833,6 +1833,52 @@ class SurfaceAdmissionTests(unittest.TestCase):
         self.assertIn("tool-001.html", err)
         self.assertIn("PermissionError", err)
 
+    def test_the_explorer_reads_every_source_the_graph_admits(self):
+        module = load_module()
+        page = (REPO / "pack" / "templates" / "docs-explorer.template.html").read_text(encoding="utf-8")
+        declared = page.split("const SOURCE_MAX_BYTES = ", 1)[1].split(";", 1)[0]
+        factors = [int(factor) for factor in declared.split(" * ")]
+        self.assertEqual(module.CONTEXT_LIMITS["fileBytes"], factors[0] * factors[1] * factors[2])
+
+    def test_headroom_goes_red_before_the_limit_and_takes_the_smallest_reader(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "docs"
+            root.mkdir()
+            (root / "register.md").write_text("x" * 950, encoding="utf-8")
+
+            def headroom():
+                return subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "headroom"],
+                                      capture_output=True, text=True, encoding="utf-8", check=False)
+
+            wide = headroom()
+            self.assertEqual(0, wide.returncode, wide.stdout + wide.stderr)
+            (root / "index.html").write_text("      const SOURCE_MAX_BYTES = 1000;\n", encoding="utf-8")
+            narrow = headroom()
+            self.assertEqual(1, narrow.returncode, narrow.stdout + narrow.stderr)
+            self.assertIn("register.md: 950 bytes, over nine tenths", narrow.stdout)
+            (root / "index.html").write_text("      const SOURCE_MAX_BYTES=10*100;\n", encoding="utf-8")
+            tight = headroom()
+            self.assertEqual(1, tight.returncode, tight.stdout + tight.stderr)
+            (root / "index.html").write_text("      const SOURCE_MAX_BYTES = limit;\n", encoding="utf-8")
+            unreadable = headroom()
+            self.assertNotEqual(0, unreadable.returncode)
+            self.assertIn("DOCS.HEADROOM", unreadable.stderr)
+
+    def test_a_flag_keeps_an_inline_key_on_one_line_and_takes_any_reason(self):
+        module = load_module()
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "register.md"
+            path.write_text("---\nid: register\nreview-suggested: []\nsummary: s\n---\n\nbody\n", encoding="utf-8")
+            reason = "pattern \\d changed\nsecond line"
+
+            module.edit_frontmatter_flags(str(path), lambda flags, _fm: (
+                flags + [{"by": "other", "on": "2099-01-01", "reason": reason}], 0))
+
+            lines = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(7, len(lines))
+            self.assertEqual('review-suggested: [{ by: other, on: 2099-01-01, reason: "pattern \\d changed second line" }]',
+                             lines[2])
+
 
 if __name__ == "__main__":
     unittest.main()

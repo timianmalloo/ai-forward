@@ -1770,7 +1770,7 @@ test("each browser resource ceiling fails closed at the correct layer", async ({
 test("oversized source bodies fail without replacing metadata", async ({ page }) => {
   await serveIndex(page, fixtureIndex());
   await page.route("**/root.md", (route) =>
-    route.fulfill({ contentType: "text/markdown", body: "x".repeat(1024 * 1024 + 1) }),
+    route.fulfill({ contentType: "text/markdown", body: "x".repeat(4 * 1024 * 1024 + 1) }),
   );
   await page.goto("/docs/index.html");
   await page.locator('[data-artifact-card] [data-action="select"][data-id="root"]').click();
@@ -1781,8 +1781,8 @@ test("oversized source bodies fail without replacing metadata", async ({ page })
 });
 
 test("source bodies at the exact byte ceiling remain loadable", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "The exact 1 MiB DOM boundary is covered once; overflow remains cross-browser.");
-  const source = "x".repeat(1024 * 1024);
+  test.skip(browserName !== "chromium", "The exact 4 MiB DOM boundary is covered once; overflow remains cross-browser.");
+  const source = "x".repeat(4 * 1024 * 1024);
   await serveIndex(page, withRootSource(fixtureIndex(), source));
   await page.route("**/root.md", (route) =>
     route.fulfill({ contentType: "text/markdown", body: source }),
@@ -1795,7 +1795,7 @@ test("source bodies at the exact byte ceiling remain loadable", async ({ page, b
     () => page.locator(".details-panel pre").textContent().then((text) => text.length),
     { timeout: 15_000 },
   )
-    .toBe(1024 * 1024);
+    .toBe(4 * 1024 * 1024);
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
@@ -1804,7 +1804,7 @@ test("source byte ceiling is enforced when content length understates the body",
   await page.route("**/root.md", (route) =>
     route.fulfill({
       headers: { "content-type": "text/markdown", "content-length": "1" },
-      body: "x".repeat(1024 * 1024 + 1),
+      body: "x".repeat(4 * 1024 * 1024 + 1),
     }),
   );
   await page.goto("/docs/index.html");

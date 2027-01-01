@@ -73,13 +73,13 @@ POLICIES = {
 }
 CONTEXT_LIMITS = {
     "artifacts": 2000, "relationships": 20000,
-    "admittedSourceBytes": 64 * 1024 * 1024, "fileBytes": 1024 * 1024,
-    "generatedChunks": 1024, "chunkBytes": 64 * 1024, "stderrBytes": 64 * 1024,
+    "admittedSourceBytes": 64 * 1024 * 1024, "fileBytes": 4 * 1024 * 1024,
+    "generatedChunks": 2048, "chunkBytes": 64 * 1024, "stderrBytes": 64 * 1024,
 }
 PACKET_MIN_BYTES = 4096
 PACKET_MAX_BYTES = 1024 * 1024
 SURFACE_TITLE_BYTES = 256 * 1024
-SURFACE_LIMIT = 100
+SURFACE_LIMIT = 250
 INDEX_BYTE_LIMIT = 5 * 1024 * 1024
 INDEX_ARTIFACT_LIMIT = 1000
 RELATIONSHIP_LIMIT = 5000
@@ -1248,12 +1248,14 @@ def edit_frontmatter_flags(path, mutate):
     if err: raise SystemExit(f"{path}: {err}")
     flags = [f for f in (fm.get("review-suggested") or []) if isinstance(f, dict)]
     flags, bump = mutate(flags, fm)
-    block = "review-suggested: []" if not flags else \
-        "review-suggested:\n" + "\n".join(
-            '  - { by: %s, on: %s, reason: "%s" }' % (f.get("by",""), f.get("on",""), str(f.get("reason","")).replace('"', "'"))
-            for f in flags)
+    items = ['{ by: %s, on: %s, reason: "%s" }' % (f.get("by",""), f.get("on",""), " ".join(str(f.get("reason","")).split()).replace('"', "'"))
+             for f in flags]
+    # A key that stands on one line stays on one line, so a flag moves no line of the document (lines are cited).
+    inline = re.search(r"^review-suggested:[ \t]*\[.*\][ \t]*\r?$", head, re.M)
+    block = "review-suggested: [%s]" % ", ".join(items) if inline or not items else \
+        "review-suggested:\n" + "\n".join("  - " + item for item in items)
     if re.search(r"^review-suggested:.*$(?:\n\s+-\s.*$)*", head, re.M):
-        head = re.sub(r"^review-suggested:.*$(?:\n\s+-\s.*$)*", block, head, count=1, flags=re.M)
+        head = re.sub(r"^review-suggested:.*$(?:\n\s+-\s.*$)*", lambda _: block, head, count=1, flags=re.M)
     else:
         head = head.rstrip("\n") + "\n" + block
     if bump:
@@ -1290,6 +1292,43 @@ def cmd_clear_flag(args):
     edit_frontmatter_flags(by_id[args.id]["_fs_path"], rm)
     print(f"cleared flag by {args.by} on {args.id}" + (f"; review-by +{args.bump_review}d" if args.bump_review else ""))
     return cmd_derive(args)
+
+def source_limit(root):
+    """(bytes, reader) of the smallest limit among the readers of a Markdown source: this script and
+    each Explorer page. A consumer's <root>/index.html is never overwritten by a pack update, so it
+    can keep an older, smaller limit than the script has."""
+    limit, reader = CONTEXT_LIMITS["fileBytes"], "docs-graph.py fileBytes"
+    pages = [os.path.join(root, "index.html"),
+             os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "docs-explorer.template.html")]
+    for page in pages:
+        if not os.path.isfile(page):
+            continue
+        with open(page, encoding="utf-8", errors="replace") as handle:
+            for declared in re.findall(r"^\s*const SOURCE_MAX_BYTES\s*=\s*(.*?);", handle.read(), re.M):
+                if not re.fullmatch(r"[1-9]\d*(\s*\*\s*[1-9]\d*)*", declared):
+                    raise SystemExit(f"DOCS.HEADROOM: cannot read SOURCE_MAX_BYTES in {page}: {declared!r}")
+                page_limit = 1
+                for factor in declared.split("*"):
+                    page_limit *= int(factor)
+                if page_limit < limit:
+                    limit, reader = page_limit, os.path.normpath(page)
+    return limit, reader
+
+def cmd_headroom(args):
+    """Fail before a source reaches the per-file limit: notice from half, failure over nine tenths."""
+    limit, reader = source_limit(args.root)
+    candidates, problems = _markdown_candidates(args.root)
+    failures = [f"{p['file']}: not measured: {p['problem']}" for p in problems]
+    for path, rel in candidates:
+        size = os.stat(path).st_size
+        if size * 10 > limit * 9:
+            failures.append(f"{rel}: {size} bytes, over nine tenths of the limit of {limit} ({reader})")
+        elif size * 2 >= limit:
+            print(f"headroom notice: {rel}: {size} bytes, {size * 100 // limit} % of the limit of {limit} ({reader})")
+    for failure in failures:
+        print(f"headroom FAIL: {failure}")
+    print(f"headroom: {len(candidates)} source(s), limit {limit} bytes, {len(failures)} without headroom")
+    return 1 if failures else 0
 
 def cmd_rollup(args):
     """Extract the markdown table under --heading from every matching artifact and merge."""
@@ -1685,6 +1724,7 @@ def main():
         help="to:rel (repeatable), e.g. --link spec-checkout:implements")
     st.add_argument("--review-by", default=""); st.add_argument("--summary", default=""); st.add_argument("--force", action="store_true")
     sub.add_parser("snapshot")
+    sub.add_parser("headroom")
     ru = sub.add_parser("rollup"); ru.add_argument("--heading", required=True)
     ru.add_argument("--type", default=None, help="restrict to one artifact type (e.g. design)")
     ru.add_argument("--relative-to", default=None,
@@ -1739,6 +1779,7 @@ def main():
     if args.cmd == "clear-flag": sys.exit(cmd_clear_flag(args))
     if args.cmd == "stub":       sys.exit(cmd_stub(args))
     if args.cmd == "snapshot":   sys.exit(cmd_snapshot(args))
+    if args.cmd == "headroom":   sys.exit(cmd_headroom(args))
     if args.cmd == "rollup":     sys.exit(cmd_rollup(args))
 
 if __name__ == "__main__":

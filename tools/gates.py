@@ -235,6 +235,7 @@ GATES = [
     ("4", "docs explorer core contracts", node_contracts, {"linux"}, True, "node"),
     ("4b", "explainer render + accessibility proof", explainer, {"linux"}, True, "node"),
     ("5", "knowledge-graph validation", command("docs/ai-forward-pack/scripts/docs-graph.py", "--root", os.path.join(REPO, "docs"), "validate"), ALL, True, "check"),
+    ("5b", "knowledge-graph sources keep headroom under the per-file limit", command("docs/ai-forward-pack/scripts/docs-graph.py", "--root", os.path.join(REPO, "docs"), "headroom"), ALL, True, "check"),
     ("6", "vendored-foundation drift", command("pack/scripts/foundation-check.py"), ALL, True, "check"),
     ("6b", "audit log is fully readable", command("pack/scripts/audit-log.py", "verify"), ALL, True, "check"),
     ("7", "eval cases well-formed", eval_cases, ALL, True, "check"),
