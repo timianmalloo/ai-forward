@@ -61,9 +61,9 @@ REGISTER = Path("docs") / "notes" / "rulings.md"
 ROOTS = ("docs", "pack", os.path.join(".agents", "log"), ".github", ".claude")
 SKIP_PARTS = {"ai-forward-pack", "node_modules", ".git", "_site"}
 PROSE_SUFFIXES = {".md", ".html", ".txt"}
-SHORT = r"R-(\d{1,3})(?!\w|[.-]\d)"   # R-n: the number ends the id (not R-2.3, R-3-4, R-12a)
-CITATION = re.compile(r"\bRulings?\s+(\d{1,3})\b|(?<![\w-])" + SHORT)
-DEFINITION = re.compile(r"^#{2,3}[ \t]+(?:Ruling[ \t]+(\d{1,3})\b|" + SHORT + ")", re.M)
+SHORT = r"R-(\d+)(?!\w|[.-]\d)"   # R-n: the number ends the id (not R-2.3, R-3-4, R-12a)
+CITATION = re.compile(r"\bRulings?\s+(\d+)\b|(?<![\w-])" + SHORT)
+DEFINITION = re.compile(r"^#{2,3}[ \t]+(?:Ruling[ \t]+(\d+)\b|" + SHORT + ")", re.M)
 HEADING = re.compile(r"^#{2,3}[ \t]+\S", re.M)
 
 
